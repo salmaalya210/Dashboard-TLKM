@@ -169,15 +169,15 @@ with tab2:
         "Return sudah stasioner (p = 0,01).",
     ]), unsafe_allow_html=True)
     d2.markdown(card("2. Uji Efek ARCH (ARCH-LM)", [
-        "Signifikan pada lag 1 s.d. 20.",
-        "p-value berkisar 9,99e-19 hingga 1,96e-26.",
+        "Signifikan pada lag 1 s.d. 20 (p &lt; 0,05 di semua lag).",
+        "Lag 1: p = 9,99e-19; lag 20: p = 1,96e-26.",
         "Mengindikasikan heteroskedastisitas → layak GARCH.",
     ]), unsafe_allow_html=True)
     d3, d4 = st.columns(2)
     d3.markdown(card("3. Estimasi Parameter sGARCH(1,2)", [
-        "alpha1 = 0,022563; beta1 = 0,541634; beta2 = 0,434803.",
-        "Seluruh parameter signifikan (p = 0,0000).",
-        "Log-Likelihood = 3.655,71.",
+        "alpha1 = 0,022563; beta1 = 0,541634; beta2 = 0,434803 (p = 0,0000).",
+        "omega ≈ 0,000001 tidak signifikan (p = 0,2067).",
+        "Persistensi α + β = 0,9990; Log-Likelihood = 3.655,71.",
     ]), unsafe_allow_html=True)
     d4.markdown(card("4. Diagnostik Residual", [
         "Bebas autokorelasi (Weighted Ljung-Box p > 0,05).",
@@ -188,10 +188,10 @@ with tab2:
     st.markdown("#### Perbandingan Kriteria Informasi")
     ic = pd.DataFrame({
         "Model": ["sGARCH(1,0)", "sGARCH(1,1)", "sGARCH(1,2)", "sGARCH(2,2)"],
-        "AIC": [0.5691, -5.0195, -5.0237, -5.0219],
-        "BIC": [0.6056, -4.9866, -4.9837, -4.9782],
-        "Shibata": [0.5690, -5.0196, -5.0238, -5.0221],
-        "Hannan-Quinn": [0.5828, -5.0072, -5.0088, -5.0056],
+        "AIC": [0.5691124, -5.022952, -5.023721, -5.022343],
+        "BIC": [0.6018622, -4.986563, -4.983694, -4.978676],
+        "Shibata": [0.5690361, -5.023046, -5.023835, -5.022478],
+        "Hannan-Quinn": [0.5813332, -5.009373, -5.008785, -5.006048],
     })
     best = ic["AIC"].idxmin()
     styled = (ic.style.format(decimal=",", precision=4, subset=ic.columns[1:])
@@ -231,9 +231,13 @@ with tab2:
         <b>Insight & Rekomendasi</b>
         <ul style="margin:.5rem 0 0 0; padding-left:1.1rem; line-height:1.7;">
         <li>Ramalan return berfluktuasi tipis di sekitar nol → tidak ada arah pergerakan harga yang dominan.</li>
-        <li>Volatilitas harian stabil di kisaran ±3,17% sepanjang horizon 10 periode.</li>
+        <li>Volatilitas harian stabil di kisaran ±3,17% sepanjang horizon 10 periode,
+        lebih tinggi dari simpangan baku return sampel (2,10%) → kondisi volatilitas terkini relatif tinggi.</li>
         <li>Uji Sign Bias signifikan (p = 1,545e-7) → terdapat efek asimetri; pertimbangkan
         pengembangan ke model asimetris seperti <b>TARCH/EGARCH</b>.</li>
+        <li><b>Keterbatasan:</b> Weighted Ljung-Box residual kuadrat masih signifikan, uji Nyblom
+        menunjukkan ketidakstabilan parameter (omega), dan uji Adjusted Pearson menolak asumsi normal →
+        pertimbangkan distribusi inovasi std/ged. RMSE &amp; MAE dihitung in-sample (fitted vs aktual).</li>
         </ul>
         </div>
         """,
