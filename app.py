@@ -169,6 +169,7 @@ with st.sidebar:
     else:
         rentang = ((pd.Timestamp(dmax) - pd.DateOffset(months=PRESET[pilihan])).date(), dmax)
     st.caption("Berlaku untuk tab Analisis Deskriptif.")
+    obs_slot = st.empty()
     st.markdown("**Model terpilih**")
     st.markdown(
         '<div class="side-card"><b>ARMA(2,4) – sGARCH(1,2)</b><br>'
@@ -181,6 +182,12 @@ if isinstance(rentang, (tuple, list)):
 else:
     start = end = rentang
 df = data[(data["Date"].dt.date >= start) & (data["Date"].dt.date <= end)]
+obs_slot.markdown(
+    f'<div class="side-card">Jumlah pengamatan<br><b style="font-size:1.25rem;color:#1E3A8A">'
+    f'{len(df):,}'.replace(",", ".") + f'</b> dari {n_obs}<br>'
+    f'<span style="color:#64748B;font-size:.78rem">{start:%d/%m/%Y} – {end:%d/%m/%Y}</span></div>',
+    unsafe_allow_html=True,
+)
 
 # ───────────────────────── Hero ─────────────────────────
 st.markdown(
