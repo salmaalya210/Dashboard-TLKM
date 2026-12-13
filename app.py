@@ -158,9 +158,16 @@ n_obs = f"{len(data):,}".replace(",", ".")
 with st.sidebar:
     st.markdown("### TLKM")
     st.caption("Final Project · Analisis Runtun Waktu")
-    st.markdown("**Filter tanggal**")
-    rentang = st.date_input("Rentang tanggal", value=(dmin, dmax), min_value=dmin, max_value=dmax,
-                            label_visibility="collapsed")
+    st.markdown("**Filter periode**")
+    PRESET = {"Semua data": None, "1 tahun terakhir": 12, "6 bulan terakhir": 6, "3 bulan terakhir": 3}
+    pilihan = st.selectbox("Periode", [*PRESET, "Kustom"], index=0, label_visibility="collapsed")
+    if pilihan == "Kustom":
+        rentang = st.date_input("Rentang tanggal", value=(dmin, dmax), min_value=dmin, max_value=dmax,
+                                label_visibility="collapsed")
+    elif PRESET[pilihan] is None:
+        rentang = (dmin, dmax)
+    else:
+        rentang = ((pd.Timestamp(dmax) - pd.DateOffset(months=PRESET[pilihan])).date(), dmax)
     st.caption("Berlaku untuk tab Analisis Deskriptif.")
     st.markdown("**Model terpilih**")
     st.markdown(
