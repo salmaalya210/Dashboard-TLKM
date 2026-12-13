@@ -298,7 +298,7 @@ with tab2:
                 unsafe_allow_html=True)
 
     section("Peramalan 10 Hari Bursa ke Depan",
-            f"T0 = observasi terakhir ({dmax:%d/%m/%Y}) · T+1 = hari bursa berikutnya")
+            f"T0 = data terakhir ({dmax:%d/%m/%Y}) · T+1 = hari bursa pertama setelahnya, T+10 = hari bursa ke-10")
     fc = pd.DataFrame({
         "Periode": [f"T+{i}" for i in range(1, 11)],
         "Return": [0.002700, -0.001377, 0.0004222, -0.0008668, -0.0008094,
@@ -307,7 +307,7 @@ with tab2:
                   0.03168, 0.03168, 0.03168, 0.03168, 0.03167],
     })
     f1, f2 = st.columns(2)
-    fig = base_fig("Ramalan Return")
+    fig = base_fig("Peramalan Return (T+1 s.d. T+10)")
     fig.add_trace(go.Bar(x=fc["Periode"], y=fc["Return"],
                          marker_color=[BLUE if v >= 0 else RED for v in fc["Return"]],
                          hovertemplate="%{y:.4%}<extra></extra>"))
@@ -315,14 +315,14 @@ with tab2:
     with f1:
         show(fig)
 
-    fig = base_fig("Ramalan Volatilitas (Sigma, %)")
+    fig = base_fig("Peramalan Sigma / Simpangan Baku (T+1 s.d. T+10)")
     fig.add_trace(go.Scatter(x=fc["Periode"], y=fc["Sigma"] * 100, mode="lines+markers",
                              line=dict(color=GOLD, width=2.5), marker=dict(size=7),
                              hovertemplate="%{y:.3f}%<extra></extra>"))
     fig.update_yaxes(range=[3.10, 3.24], ticksuffix="%")
     with f2:
         show(fig)
-    st.caption("Sumbu Y volatilitas dipersempit agar variasi kecilnya terlihat; secara nilai, sigma praktis datar.")
+    st.caption("Sumbu Y sigma dipersempit agar variasi kecilnya terlihat; secara nilai, sigma praktis datar.")
 
     st.markdown(html_table(fc, {"Return": lambda v: dec(v, 7), "Sigma": lambda v: dec(v, 5)}),
                 unsafe_allow_html=True)
