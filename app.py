@@ -19,7 +19,7 @@ REQ = {
     "roll": {"Date", "Actual_Return", "Pred_Return", "Actual_Vol_Proxy", "Pred_Sigma"},
     "fc": {"Horizon", "Forecast_Return", "Forecast_Sigma"},
 }
-# Palet warna cerah & kontras tinggi (ColorHunt-friendly: Navy/Blue/Teal/Coral/Amber)
+# Palet warna cerah & kontras tinggi
 NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
 
 # ── Hasil model final (dari Output R) ───────────────────────────────────────
@@ -46,6 +46,11 @@ DIAG = [
     ("Ljung-Box kuadrat residual (z²)", "X² = 9,9746", "df 10", 0.4427),
     ("ARCH-LM (z)", "χ² = 12,159", "df 10", 0.2745),
 ]
+# Perbandingan pemilihan model ARMA–GARCH (tahap mean awal vs model final GARCH)
+MODEL_COMP = [
+    ("AR(2)–sGARCH(1,1), Student-t", -5.326301, -5.295790, "Terpilih (AIC & BIC terkecil)", True),
+    ("MA(5) / ARIMA(0,0,5)–sGARCH(1,1), Student-t", -5.324557, -5.280970, "Kandidat dari mean awal", False),
+]
 RET = dict(rmse=0.03025468, mae=0.02060136, rmse_b=0.03045045)
 VOL = dict(rmse=0.002837256, mae=0.001042381, rmse_b=0.002894227)
 
@@ -63,7 +68,7 @@ FORECAST_R = pd.DataFrame({
 })
 
 st.set_page_config(
-    page_title="Analisis & Proyeksi Volatilitas Saham TLKM | ARMA–GARCH",
+    page_title="Analisis & Proyeksi Volatilitas Saham PT Telkom Indonesia Tbk | ARMA–GARCH",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -177,8 +182,8 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
 .kpi-foot{margin-top:auto}
 .bars-wrap{margin:10px 0 12px}
 
-.hero h1{font-size:2.15rem;font-weight:700;margin:0;line-height:1.2;color:#0F172A}
-.hero p{color:#334155;max-width:72ch;margin:.45rem 0 .9rem;line-height:1.55;font-size:.96rem}
+.hero h1{font-size:2.05rem;font-weight:700;margin:0;line-height:1.22;color:#0F172A}
+.hero p{color:#334155;max-width:74ch;margin:.45rem 0 .9rem;line-height:1.55;font-size:.96rem}
 .meta{display:flex;flex-wrap:wrap;gap:0;margin-bottom:1.25rem}
 .meta span{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#334155;padding:0 12px;border-left:1px solid #CBD5E1}
 .meta span:first-child{padding-left:0;border-left:none}
@@ -313,7 +318,7 @@ half_life = np.log(0.5) / np.log(PERSIST)
 
 # ── Sidebar ─────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("### Dashboard Volatilitas TLKM")
+    st.markdown("### Volatilitas Saham Telkom Indonesia")
     st.markdown(H('<span class="badge b-teal">Data Terhubung · GitHub</span>'), unsafe_allow_html=True)
     st.caption(
         " · ".join(f"{n}: {src[k]}" for k, n in (("hist", "Historis"), ("roll", "Evaluasi"), ("fc", "Proyeksi")))
@@ -323,11 +328,11 @@ with st.sidebar:
 
 # ── Hero + KPI ──────────────────────────────────────────────────────────────
 st.markdown(H("""
-<div class="hero"><h1>Analisis & Proyeksi Volatilitas Saham TLKM</h1>
-<p>Pemodelan return dan risiko harian PT Telkom Indonesia Tbk menggunakan metode ARMA–ARCH/GARCH:
-dari identifikasi volatility clustering, evaluasi model, hingga proyeksi 10 hari bursa ke depan.</p>
-<div class="meta"><span>TLKM.JK</span><span>Yahoo Finance</span><span>26 Nov 2020 – 8 Des 2026</span>
-<span>1.451 observasi</span><span>Latih 1.160</span><span>Uji 291</span></div></div>
+<div class="hero"><h1>Analisis & Proyeksi Volatilitas Saham PT Telkom Indonesia Tbk</h1>
+<p>Pemodelan return dan risiko harian PT Telkom Indonesia (Persero) Tbk menggunakan metode ARMA–ARCH/GARCH:
+dari identifikasi volatility clustering, perbandingan model mean & volatilitas, hingga proyeksi 10 hari bursa ke depan.</p>
+<div class="meta"><span>PT Telkom Indonesia (Persero) Tbk (TLKM.JK)</span><span>Yahoo Finance</span>
+<span>26 Nov 2020 – 8 Des 2026</span><span>1.451 observasi</span><span>Latih 1.160</span><span>Uji 291</span></div></div>
 """), unsafe_allow_html=True)
 
 gain = (VOL["rmse_b"] - VOL["rmse"]) / VOL["rmse_b"]
@@ -399,13 +404,13 @@ with t1:
     L.plotly_chart(style(fig, 540), config={"displaylogo": False})
     R.markdown(H(f"""
     <div class="panel"><h4>Temuan utama</h4>
-    <p class="note">Return TLKM bergerombol: periode tenang dan bergejolak datang berkelompok, dan {len(ext)} hari pada rentang
+    <p class="note">Return saham PT Telkom Indonesia Tbk bergerombol: periode tenang dan bergejolak datang berkelompok, dan {len(ext)} hari pada rentang
     ini melewati 3σ data latih (titik merah). Ekor distribusi lebih tebal dari normal, sehingga volatilitas dimodelkan
     dengan GARCH berdistribusi Student-t.</p>
     {trow("Uji ADF", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
     {trow("Shapiro-Wilk", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
     {trow("ARCH-LM lag 1–20", "seluruh p < 0,05", "Efek ARCH ada", "gold")}
-    {trow("Model mean awal", "MA(5) · AIC = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
+    {trow("Model mean awal", "MA(5) / ARIMA(0,0,5) · AIC = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
 
 # ── Tab 2 ───────────────────────────────────────────────────────────────────
@@ -477,15 +482,24 @@ with t4:
             f'<td style="width:32%">{bar([(w, TEAL if sig else "#CBD5E1")])}</td>'
             f'<td><span class="badge b-{"teal" if sig else "mut"}">{stars(p)}</span></td></tr>'
         )
+    comp_rows = "".join(
+        f'<tr class="{"best" if best else ""}"><td>{m}</td><td class="mono">{f(aic, 6)}</td><td class="mono">{f(bic, 6)}</td>'
+        f'<td><span class="badge b-{"teal" if best else "mut"}">{ket}</span></td></tr>'
+        for m, aic, bic, ket, best in MODEL_COMP
+    )
     L.markdown(H(f"""
     <div class="panel"><h4>Estimasi parameter AR(2)–sGARCH(1,1), Student-t</h4>
     <table class="tbl"><tr><th>Parameter</th><th>Estimasi</th><th>p-value</th><th>Kekuatan bukti (−log₁₀ p)</th><th>Sig.</th></tr>{rows}</table>
     <p class="note" style="font-size:.82rem;margin-top:12px">*** p&lt;0,01 · ** p&lt;0,05 · * p&lt;0,1 · ns tidak signifikan.
     ω dan α₁ tidak signifikan secara individual; dinamika volatilitas ditopang β₁ (p &lt; 0,001), dengan
-    α₁ + β₁ = {f(PERSIST, 6)}. Ekor tebal terkonfirmasi oleh ν = {f(NU, 4)} (p = 0,000987).</p></div>"""), unsafe_allow_html=True)
+    α₁ + β₁ = {f(PERSIST, 6)}. Ekor tebal terkonfirmasi oleh ν = {f(NU, 4)} (p = 0,000987).</p>
+    <h4 style="margin-top:20px">Perbandingan model final (MA(5) vs AR(2))</h4>
+    <table class="tbl"><tr><th>Model</th><th>AIC</th><th>BIC</th><th>Status</th></tr>{comp_rows}</table>
+    <p class="note" style="font-size:.8rem;margin-top:8px">Pada tahap model mean awal, <b>MA(5) / ARIMA(0,0,5)</b> unggul (AIC = −6.053,498).
+    Namun ketika digabungkan dengan sGARCH(1,1) Student-t, <b>AR(2)–sGARCH(1,1)</b> menghasilkan AIC & BIC lebih kecil sehingga dipilih untuk evaluasi dan peramalan.</p></div>"""), unsafe_allow_html=True)
     info = "".join(f'<tr class="{"best" if k == "AIC" else ""}"><td>{k}</td><td class="mono">{f(v, d)}</td></tr>' for k, v, d in INFO)
     dg = "".join(trow(n_, f"{s} · {df} · p = {f(p, 4)}", "Lolos", "teal") + bar([(min(p / 0.05, 1) * 100, TEAL)]) for n_, s, df, p in DIAG)
     R.markdown(H(f"""
-    <div class="panel"><h4>Kriteria informasi</h4><table class="tbl">{info}</table>
+    <div class="panel"><h4>Kriteria informasi (model final)</h4><table class="tbl">{info}</table>
     <h4 style="margin-top:20px">Diagnostik residual terstandarisasi (lag 10)</h4>{dg}
     <p class="note" style="font-size:.78rem;margin-top:8px">Bar penuh = p-value ≥ 0,05 (tidak ada sisa autokorelasi atau efek ARCH).</p></div>"""), unsafe_allow_html=True)
