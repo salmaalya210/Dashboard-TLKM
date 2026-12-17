@@ -23,7 +23,7 @@ REQ = {
 # Palet warna cerah & kontras tinggi
 NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
 
-# ── Hasil model final (dari Output R) ───────────────────────────────────────
+# ── Hasil model final (dari Output R: ArchGarch_TLKM_2.docx) ────────────────
 NU, ALPHA, BETA = 5.117663, 0.039854, 0.951214
 PERSIST = ALPHA + BETA  # 0.991068
 PARAMS = [  # (nama, estimasi, p-value)
@@ -37,8 +37,8 @@ PARAMS = [  # (nama, estimasi, p-value)
 ]
 INFO = [
     ("LogLikelihood", 3096.255, 3),
-    ("AIC", -5.3263, 4),
-    ("BIC", -5.2958, 4),
+    ("AIC (per obs.)", -5.3263, 4),
+    ("BIC (per obs.)", -5.2958, 4),
     ("Shibata", -5.3264, 4),
     ("Hannan-Quinn", -5.3148, 4),
 ]
@@ -47,10 +47,30 @@ DIAG = [
     ("Ljung-Box kuadrat residual (z²)", "X² = 9,9746", "df 10", 0.4427),
     ("ARCH-LM (z)", "χ² = 12,159", "df 10", 0.2745),
 ]
-# Perbandingan pemilihan model ARMA–GARCH (tahap mean awal vs model final GARCH)
+# 7a. Pemilihan orde GARCH (mean_order = c(2,0), sGARCH Student-t)
+GARCH_ORDER_COMP = [
+    ("sGARCH(1,0)", -5.298792, -5.272640, -5.288924, False),
+    ("sGARCH(1,1)", -5.326301, -5.295790, -5.314789, True),
+    ("sGARCH(1,2)", -5.325397, -5.290526, -5.312239, False),
+    ("sGARCH(2,2)", -5.323672, -5.284444, -5.308871, False),
+]
+# 7b. Perbandingan pemilihan model ARMA–GARCH (tahap mean awal vs model final GARCH)
 MODEL_COMP = [
     ("AR(2)–sGARCH(1,1), Student-t", -5.326301, -5.295790, "Terpilih", True),
     ("MA(5) / ARIMA(0,0,5)–sGARCH(1,1), Student-t", -5.324557, -5.280970, "Kandidat awal", False),
+]
+# Tahap 4: Perbandingan 10 kandidat ARMA awal (AIC total dari arima(..., method="ML"))
+ARMA_INIT = [
+    ("MRt1 · ARMA(1,0,6)", -6050.010, False),
+    ("MRt2 · ARMA(0,0,2)", -6046.542, False),
+    ("MRt3 · ARMA(1,0,2)", -6046.620, False),
+    ("MRt4 · ARMA(2,0,2)", -6044.903, False),
+    ("MRt5 · ARMA(1,0,3)", -6044.743, False),
+    ("MRt6 · MA(5) / ARIMA(0,0,5)", -6053.498, True),
+    ("MRt7 · ARMA(1,0,5)", -6052.070, False),
+    ("MRt8 · ARMA(2,0,5)", -6049.823, False),
+    ("MRt9 · ARMA(3,0,5)", -6048.523, False),
+    ("MRt10 · MA(6) / ARIMA(0,0,6)", -6052.012, False),
 ]
 RET = dict(rmse=0.03025468, mae=0.02060136, rmse_b=0.03045045)
 VOL = dict(rmse=0.002837256, mae=0.001042381, rmse_b=0.002894227)
@@ -420,7 +440,7 @@ c[0].markdown(H(kpi(
 c[1].markdown(H(kpi(
     "Model terbaik & tail shape",
     f"AIC {f(-5.3263, 4)}",
-    f"AR(2)–sGARCH(1,1) · ν = {f(NU, 2)} (ekor tebal)",
+    f"AR(2)–sGARCH(1,1) · ν = {f(NU, 2)} (per obs. / rugarch)",
     "Student-t",
     "gold",
     bar([(NU / 30 * 100, AMBER)]),
@@ -479,9 +499,9 @@ with t1:
     ini melewati 3σ data latih (titik merah). Ekor distribusi lebih tebal dari normal, sehingga volatilitas dimodelkan
     dengan GARCH berdistribusi Student-t.</p>
     {trow("Uji ADF", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
-    {trow("Shapiro-Wilk", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
-    {trow("ARCH-LM lag 1–20", "seluruh p < 0,05", "Efek ARCH ada", "gold")}
-    {trow("Model mean awal", "MA(5) / ARIMA(0,0,5) · AIC = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
+    {trow("Shapiro-Wilk (residual MA(5))", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
+    {trow("ARCH-LM lag 1–20", "seluruh p < 0,05 (0,00017 – 0,00383)", "Efek ARCH ada", "gold")}
+    {trow("Model mean awal (arima)", "MA(5) / ARIMA(0,0,5) · AIC total = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
 
     # Tambahan: Distribusi Return & Q-Q Plot Normalitas
@@ -569,19 +589,37 @@ with t4:
         f'<td><span class="badge b-{"teal" if best else "mut"}">{ket}</span></td></tr>'
         for m, aic, bic, ket, best in MODEL_COMP
     )
+    garch_order_rows = "".join(
+        f'<tr class="{"best" if best else ""}"><td>{m}</td><td class="mono">{f(aic, 6)}</td>'
+        f'<td class="mono">{f(bic, 6)}</td><td class="mono">{f(hq, 6)}</td></tr>'
+        for m, aic, bic, hq, best in GARCH_ORDER_COMP
+    )
     L.markdown(H(f"""
     <div class="panel"><h4>Estimasi parameter AR(2)–sGARCH(1,1), Student-t</h4>
     <table class="tbl"><tr><th>Parameter</th><th>Estimasi</th><th>p-value</th><th>Kekuatan bukti (−log₁₀ p)</th><th>Sig.</th></tr>{rows}</table>
     <p class="note" style="font-size:.82rem;margin-top:12px">*** p&lt;0,01 · ** p&lt;0,05 · * p&lt;0,1 · ns tidak signifikan.
     ω dan α₁ tidak signifikan secara individual; dinamika volatilitas ditopang β₁ (p &lt; 0,001), dengan
     α₁ + β₁ = {f(PERSIST, 6)}. Ekor tebal terkonfirmasi oleh ν = {f(NU, 4)} (p = 0,000987).</p>
-    <h4 style="margin-top:20px">Perbandingan model final (MA(5) vs AR(2))</h4>
+    <h4 style="margin-top:20px">Perbandingan model final (per obs. / rugarch)</h4>
     <table class="tbl"><tr><th>Model</th><th>AIC</th><th>BIC</th><th>Status</th></tr>{comp_rows}</table>
-    <p class="note" style="font-size:.8rem;margin-top:8px">Pada tahap model mean awal, <b>MA(5) / ARIMA(0,0,5)</b> unggul (AIC = −6.053,498).
-    Namun ketika digabungkan dengan sGARCH(1,1) Student-t, <b>AR(2)–sGARCH(1,1)</b> menghasilkan AIC & BIC lebih kecil sehingga dipilih untuk evaluasi dan peramalan.</p></div>"""), unsafe_allow_html=True)
-    info = "".join(f'<tr class="{"best" if k == "AIC" else ""}"><td>{k}</td><td class="mono">{f(v, d)}</td></tr>' for k, v, d in INFO)
+    <p class="note" style="font-size:.8rem;margin-top:8px">Pada tahap model mean awal, <b>MA(5) / ARIMA(0,0,5)</b> unggul dengan <b>AIC total = −6.053,498</b> (<code>arima()</code>).
+    Namun ketika digabungkan dengan sGARCH(1,1) Student-t pada <code>rugarch</code> (AIC dibagi <i>N</i> = 1.160), <b>AR(2)–sGARCH(1,1)</b> menghasilkan AIC (−5,326301) &amp; BIC (−5,295790) lebih kecil sehingga dipilih untuk evaluasi dan peramalan.</p>
+    <h4 style="margin-top:20px">Pemilihan orde GARCH (mean order AR(2))</h4>
+    <table class="tbl"><tr><th>Orde GARCH</th><th>Akaike</th><th>Bayes (BIC)</th><th>Hannan-Quinn</th></tr>{garch_order_rows}</table></div>"""), unsafe_allow_html=True)
+
+    info = "".join(f'<tr class="{"best" if "AIC" in k else ""}"><td>{k}</td><td class="mono">{f(v, d)}</td></tr>' for k, v, d in INFO)
     dg = "".join(trow(n_, f"{s} · {df} · p = {f(p, 4)}", "Lolos", "teal") + bar([(min(p / 0.05, 1) * 100, TEAL)]) for n_, s, df, p in DIAG)
     R.markdown(H(f"""
-    <div class="panel"><h4>Kriteria informasi (model final)</h4><table class="tbl">{info}</table>
+    <div class="panel"><h4>Kriteria informasi (model final · rugarch)</h4><table class="tbl">{info}</table>
     <h4 style="margin-top:20px">Diagnostik residual terstandarisasi (lag 10)</h4>{dg}
     <p class="note" style="font-size:.78rem;margin-top:8px">Bar penuh = p-value ≥ 0,05 (tidak ada sisa autokorelasi atau efek ARCH).</p></div>"""), unsafe_allow_html=True)
+
+    with st.expander("Lihat 10 kandidat model ARMA awal (AIC total dari fungsi arima())"):
+        arma_rows = "".join(
+            f'<tr class="{"best" if best else ""}"><td>{m}</td><td class="mono">{f(aic, 3)}</td>'
+            f'<td>{"Terbaik tahap awal" if best else "–"}</td></tr>'
+            for m, aic, best in ARMA_INIT
+        )
+        st.markdown(H(f"""
+        <table class="tbl"><tr><th>Model</th><th>AIC total (arima)</th><th>Keterangan</th></tr>{arma_rows}</table>
+        """), unsafe_allow_html=True)
