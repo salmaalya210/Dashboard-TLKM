@@ -116,13 +116,12 @@ def bar(parts):
     )
 
 
-def kpi(lbl, val, sub, badge, kind, bars, accent=""):
+def kpi(lbl, val, sub, note="", accent=""):
+    note_html = f'<div class="kpi-note">{note}</div>' if note else ""
     return (
         f'<div class="panel kpi {accent}">'
-        f'<div class="kpi-top"><div class="lbl">{lbl}</div><div class="val">{val}</div>'
-        f'<div class="sub mono">{sub}</div></div>'
-        f'<div class="kpi-foot"><div class="bars-wrap">{bars}</div>'
-        f'<span class="badge b-{kind}">{badge}</span></div></div>'
+        f'<div class="kpi-top"><div class="lbl">{lbl}</div><div class="val">{val}</div></div>'
+        f'<div class="kpi-foot"><div class="sub">{sub}</div>{note_html}</div></div>'
     )
 
 
@@ -153,39 +152,8 @@ def style(fig, h=480):
     return fig
 
 
-def make_dist_fig(returns):
-    """Histogram return harian vs kurva Normal."""
-    r = np.asarray(returns, dtype=float)
-    r = r[~np.isnan(r)]
-    mu, sd = float(np.mean(r)), float(np.std(r, ddof=1))
-    x_grid = np.linspace(r.min(), r.max(), 250)
-    pdf_norm = stats.norm.pdf(x_grid, loc=mu, scale=sd)
-
-    fig = go.Figure()
-    fig.add_trace(go.Histogram(
-        x=r,
-        histnorm="probability density",
-        nbinsx=45,
-        name="Return aktual",
-        marker_color=TEAL,
-        opacity=0.65,
-        hovertemplate="Return: %{x:.4f}<br>Densitas: %{y:.2f}<extra></extra>",
-    ))
-    fig.add_trace(go.Scatter(
-        x=x_grid,
-        y=pdf_norm,
-        mode="lines",
-        name="Kurva Normal",
-        line=dict(color=CORAL, width=2.2, dash="dash"),
-        hovertemplate="Return: %{x:.4f}<br>Normal PDF: %{y:.2f}<extra></extra>",
-    ))
-    fig.update_xaxes(title_text="Return harian", tickformat=".0%")
-    fig.update_yaxes(title_text="Densitas")
-    return style(fig, 340)
-
-
 def make_qq_fig(returns):
-    """Q-Q plot return harian terhadap distribusi Normal."""
+    """Q-Q plot return harian terhadap distribusi Normal (full width & rapi)."""
     r = np.asarray(returns, dtype=float)
     r = r[~np.isnan(r)]
     (osm, osr), (slope, intercept, _) = stats.probplot(r, dist="norm")
@@ -198,7 +166,7 @@ def make_qq_fig(returns):
         y=osr,
         mode="markers",
         name="Kuantil sampel",
-        marker=dict(color=BLUE, size=4.5, opacity=0.75),
+        marker=dict(color=BLUE, size=5, opacity=0.78),
         hovertemplate="Teoretis: %{x:.3f}<br>Sampel: %{y:.4f}<extra></extra>",
     ))
     fig.add_trace(go.Scatter(
@@ -206,17 +174,21 @@ def make_qq_fig(returns):
         y=y_line,
         mode="lines",
         name="Garis Normal",
-        line=dict(color=CORAL, width=2, dash="dash"),
+        line=dict(color=CORAL, width=2.2, dash="dash"),
         hoverinfo="skip",
     ))
-    fig.update_xaxes(title_text="Kuantil teoretis (Normal)")
+    fig.update_xaxes(title_text="Kuantil teoretis (Normal)", range=[osm.min() - 0.15, osm.max() + 0.15])
     fig.update_yaxes(title_text="Kuantil sampel (Return)")
-    fig = style(fig, 340)
-    fig.update_layout(hovermode="closest")
+    fig = style(fig, 380)
+    fig.update_layout(
+        hovermode="closest",
+        margin=dict(l=48, r=24, t=40, b=44),
+        legend=dict(orientation="h", y=1.08, x=0, font=dict(color="#1E293B")),
+    )
     return fig
 
 
-# ── CSS (Tema Terang / Cerah + Tinggi Ke-4 Kotak KPI Sama Rata) ─────────────
+# ── CSS (Tema Terang / Cerah + Kartu KPI Bersih & Proporsional) ─────────────
 st.markdown(H("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -241,7 +213,7 @@ header[data-testid="stHeader"]{background:transparent!important}
 h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01em;color:#0F172A!important}
 .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
 
-/* Panel & KPI Grid: tinggi dikunci sama rata */
+/* Panel & KPI Grid: tinggi rapi tanpa badge/bar dekoratif */
 .panel{
   background:var(--card);
   border:1px solid var(--line);
@@ -256,17 +228,16 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
   display:flex;
   flex-direction:column;
   justify-content:space-between;
-  height:220px;
+  min-height:152px;
 }
 .kpi.blue{border-top:4px solid #2563EB}
 .kpi.teal{border-top:4px solid #0D9488}
 .kpi.amber{border-top:4px solid #D97706}
 .kpi.coral{border-top:4px solid #E11D48}
 .kpi .lbl{color:#475569;font-size:.83rem;font-weight:600;margin-bottom:8px}
-.kpi .val{font-family:'JetBrains Mono',monospace;font-size:1.48rem;font-weight:700;color:#0F172A;white-space:nowrap;line-height:1.25;margin-bottom:6px}
-.kpi .sub{color:#475569;font-size:.76rem;line-height:1.45;min-height:34px}
-.kpi-foot{margin-top:auto}
-.bars-wrap{margin:10px 0 12px}
+.kpi .val{font-family:'JetBrains Mono',monospace;font-size:1.52rem;font-weight:700;color:#0F172A;white-space:nowrap;line-height:1.25;margin-bottom:10px}
+.kpi .sub{color:#334155;font-size:.8rem;line-height:1.45}
+.kpi-note{color:#64748B;font-size:.76rem;margin-top:4px;line-height:1.4}
 
 .hero h1{font-size:2.05rem;font-weight:700;margin:0;line-height:1.22;color:#0F172A}
 .hero p{color:#334155;max-width:74ch;margin:.45rem 0 .9rem;line-height:1.55;font-size:.96rem}
@@ -284,7 +255,7 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
 .bar{height:7px;border-radius:4px;background:#E2E8F0;overflow:hidden;display:flex;margin:4px 0}
 .bar i{display:block;height:100%}
 
-/* Baris Temuan & Diagnostik rapi (judul + badge di atas, detail di bawah) */
+/* Baris Temuan & Diagnostik rapi */
 .trow{display:flex;flex-direction:column;gap:4px;padding:11px 0;border-bottom:1px solid var(--line)}
 .trow:last-child{border-bottom:none}
 .trow-head{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
@@ -410,14 +381,14 @@ half_life = np.log(0.5) / np.log(PERSIST)
 # ── Sidebar ─────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("### Volatilitas Saham Telkom Indonesia")
-    st.markdown(H('<span class="badge b-teal">Data Terhubung · GitHub</span>'), unsafe_allow_html=True)
+    st.caption("Sumber data terhubung dari repository GitHub")
     st.caption(
         " · ".join(f"{n}: {src[k]}" for k, n in (("hist", "Historis"), ("roll", "Evaluasi"), ("fc", "Proyeksi")))
     )
     st.divider()
     opt = st.radio("Rentang data", ["Semua", "Train 80%", "Test 20%"])
 
-# ── Hero + KPI ──────────────────────────────────────────────────────────────
+# ── Hero + KPI (Bersih tanpa badge kapsul & bar dekoratif) ──────────────────
 st.markdown(H("""
 <div class="hero"><h1>Analisis & Proyeksi Volatilitas Saham PT Telkom Indonesia Tbk</h1>
 <p>Pemodelan return dan risiko harian PT Telkom Indonesia (Persero) Tbk menggunakan metode ARMA–ARCH/GARCH:
@@ -429,39 +400,31 @@ dari identifikasi volatility clustering, perbandingan model mean & volatilitas, 
 gain = (VOL["rmse_b"] - VOL["rmse"]) / VOL["rmse_b"]
 c = st.columns(4)
 c[0].markdown(H(kpi(
-    "Persistensi volatilitas",
+    "Persistensi Volatilitas",
     f(PERSIST, 4),
-    f"α₁ {f(ALPHA, 4)} + β₁ {f(BETA, 4)} · half-life ≈ {half_life:.0f} hari",
-    "Sangat persisten",
-    "teal",
-    bar([(ALPHA / PERSIST * 100, AMBER), (BETA / PERSIST * 100, TEAL)]),
+    f"α₁ ({f(ALPHA, 4)}) + β₁ ({f(BETA, 4)})",
+    f"Half-life sekitar {half_life:.0f} hari bursa (tinggi)",
     "teal",
 )), unsafe_allow_html=True)
 c[1].markdown(H(kpi(
-    "Model terbaik & tail shape",
+    "Model Terbaik",
     f"AIC {f(-5.3263, 4)}",
-    f"AR(2)–sGARCH(1,1) · ν = {f(NU, 2)} (per obs. / rugarch)",
-    "Student-t",
-    "gold",
-    bar([(NU / 30 * 100, AMBER)]),
+    f"AR(2)–sGARCH(1,1) · Distribusi Student-t",
+    f"Derajat bebas ν = {f(NU, 2)} (per obs. / rugarch)",
     "amber",
 )), unsafe_allow_html=True)
 c[2].markdown(H(kpi(
-    "Akurasi volatilitas (RMSE)",
+    "RMSE Volatilitas",
     f(VOL["rmse"], 6),
-    f"vs variansi konstan {f(VOL['rmse_b'], 6)}",
-    f"−{gain:.2%} error".replace(".", ","),
-    "blue",
-    bar([(VOL["rmse"] / VOL["rmse_b"] * 100, BLUE)]) + bar([(100, "#CBD5E1")]),
+    f"Turun {gain:.2%}".replace(".", ",") + f" dari variansi konstan ({f(VOL['rmse_b'], 6)})",
+    "Evaluasi 1-step rolling (291 data uji)",
     "blue",
 )), unsafe_allow_html=True)
 c[3].markdown(H(kpi(
-    "Proyeksi risiko harian T+1",
+    "Proyeksi Risiko Harian (T+1)",
     f"σ {f(s1, 5)}",
+    f"Setara risiko ±{f(s1 * 100, 2)}% per hari",
     f"T+10: {f(s10, 5)} ({(s10 / s1 - 1):+.1%})".replace(".", ","),
-    f"≈ {f(s1 * 100, 2)}% per hari",
-    "coral",
-    bar([(100, CORAL)]) + bar([(s10 / s1 * 100, "#FDA4AF")]),
     "coral",
 )), unsafe_allow_html=True)
 st.write("")
@@ -504,15 +467,10 @@ with t1:
     {trow("Model mean awal (arima)", "MA(5) / ARIMA(0,0,5) · AIC total = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
 
-    # Tambahan: Distribusi Return & Q-Q Plot Normalitas
+    # Q-Q Plot Normalitas (rapi full width)
     st.write("")
-    d1, d2 = st.columns(2)
-    with d1:
-        st.markdown("#### Distribusi Return Harian vs Kurva Normal")
-        st.plotly_chart(make_dist_fig(view["Return"]), use_container_width=True, config={"displaylogo": False})
-    with d2:
-        st.markdown("#### Q-Q Plot Return Harian (Uji Normalitas)")
-        st.plotly_chart(make_qq_fig(view["Return"]), use_container_width=True, config={"displaylogo": False})
+    st.markdown("#### Q-Q Plot Return Harian (Uji Normalitas)")
+    st.plotly_chart(make_qq_fig(view["Return"]), use_container_width=True, config={"displaylogo": False})
     st.caption("Penyimpangan titik di kedua ujung Q-Q plot dari garis merah mengonfirmasi ekor tebal (fat tails), mendasari pemilihan distribusi Student-t.")
 
 # ── Tab 2 ───────────────────────────────────────────────────────────────────
