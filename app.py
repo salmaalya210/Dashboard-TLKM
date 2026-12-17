@@ -20,7 +20,8 @@ REQ = {
     "roll": {"Date", "Actual_Return", "Pred_Return", "Actual_Vol_Proxy", "Pred_Sigma"},
     "fc": {"Horizon", "Forecast_Return", "Forecast_Sigma"},
 }
-GOLD, TEAL, CORAL, SLATE = "#D4AF37", "#2DD4BF", "#F43F5E", "#94A3B8"
+# Palet warna cerah & kontras tinggi (ColorHunt-friendly: Navy/Blue/Teal/Coral/Amber)
+NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
 
 # ── Hasil model final (Persis dari Output R) ────────────────────────────────
 NU, ALPHA, BETA = 5.117663, 0.039854, 0.951214
@@ -97,9 +98,9 @@ def bar(parts):
 def kpi(lbl, val, sub, badge, kind, bars, accent=""):
     return (
         f'<div class="panel kpi {accent}">'
-        f'<div><div class="lbl">{lbl}</div><div class="val">{val}</div>'
+        f'<div class="kpi-top"><div class="lbl">{lbl}</div><div class="val">{val}</div>'
         f'<div class="sub mono">{sub}</div></div>'
-        f'<div class="kpi-foot"><div style="margin:10px 0">{bars}</div>'
+        f'<div class="kpi-foot"><div class="bars-wrap">{bars}</div>'
         f'<span class="badge b-{kind}">{badge}</span></div></div>'
     )
 
@@ -114,83 +115,107 @@ def trow(title, detail, verdict, kind):
 
 def style(fig, h=480):
     fig.update_layout(
-        template="plotly_dark",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
+        template="plotly_white",
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
         height=h,
-        margin=dict(l=10, r=10, t=32, b=10),
+        margin=dict(l=16, r=16, t=36, b=16),
         hovermode="x unified",
         separators=",.",
-        font=dict(family="Inter", color="#E2E8F0"),
-        legend=dict(orientation="h", y=1.1, x=0, font=dict(color="#E2E8F0")),
-        hoverlabel=dict(font_family="JetBrains Mono", bgcolor="#121826", font_color="#F8FAFC"),
+        font=dict(family="Inter", color="#1E293B"),
+        legend=dict(orientation="h", y=1.11, x=0, font=dict(color="#1E293B")),
+        hoverlabel=dict(font_family="JetBrains Mono", bgcolor="#0F172A", font_color="#F8FAFC"),
     )
-    fig.update_xaxes(gridcolor="rgba(255,255,255,.07)", zeroline=False, tickfont=dict(color="#CBD5E1"))
-    fig.update_yaxes(gridcolor="rgba(255,255,255,.07)", zeroline=False, tickfont=dict(color="#CBD5E1"))
+    fig.update_xaxes(gridcolor="#E2E8F0", zeroline=False, tickfont=dict(color="#334155"))
+    fig.update_yaxes(gridcolor="#E2E8F0", zeroline=False, tickfont=dict(color="#334155"))
     return fig
 
 
-# ── CSS (Kontras warna & perapian kotak KPI diperbaiki) ─────────────────────
+# ── CSS (Tema Terang / Cerah + Tinggi Ke-4 Kotak KPI Sama Rata) ─────────────
 st.markdown(H("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
-:root{--line:rgba(255,255,255,.12);--mut:#9AA5B8;--txt:#F1F5F9;--bg:#0B0F17;--card:#131A29}
+:root{
+  --line:#E2E8F0;
+  --mut:#475569;
+  --txt:#0F172A;
+  --bg:#F4F7FB;
+  --card:#FFFFFF;
+  --accent:#2563EB;
+}
 .stApp{background:var(--bg)!important;color:var(--txt)!important;font-family:'Inter',sans-serif}
 #MainMenu,footer,[data-testid="stDecoration"],[data-testid="stToolbarActions"]{display:none!important}
 header[data-testid="stHeader"]{background:transparent!important}
 .block-container{padding-top:1.8rem;max-width:1380px}
 
-/* Sidebar kontras tinggi */
-[data-testid="stSidebar"]{background:#0E1320!important;border-right:1px solid var(--line)}
-[data-testid="stSidebar"] *{color:var(--txt)!important}
-[data-testid="stSidebar"] .stCaption, [data-testid="stSidebar"] small{color:var(--mut)!important}
-[data-testid="stSidebar"] input{background:#1A2234!important;color:#F8FAFC!important;border:1px solid rgba(255,255,255,.18)!important}
-[data-testid="stSidebar"] button{background:#1A2234!important;color:#F8FAFC!important;border-color:rgba(255,255,255,.18)!important}
+/* Sidebar cerah & kontras jelas */
+[data-testid="stSidebar"]{background:#FFFFFF!important;border-right:1px solid var(--line)}
+[data-testid="stSidebar"] *{color:#0F172A!important}
+[data-testid="stSidebar"] .stCaption,[data-testid="stSidebar"] small{color:#475569!important}
+[data-testid="stSidebar"] input{background:#F8FAFC!important;color:#0F172A!important;border:1px solid #CBD5E1!important}
+[data-testid="stSidebar"] button{background:#F1F5F9!important;color:#0F172A!important;border:1px solid #CBD5E1!important}
 
-h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01em;color:#F8FAFC!important}
-p, label, span{color:inherit}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01em;color:#0F172A!important}
 .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
 
-/* Panel & KPI Grid rapi */
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;height:100%;box-sizing:border-box}
-.kpi{display:flex;flex-direction:column;justify-content:space-between;min-height:195px}
-.kpi.gold{border-color:rgba(212,175,55,.55)}
-.kpi .lbl{color:#CBD5E1;font-size:.82rem;font-weight:500;margin-bottom:6px}
-.kpi .val{font-family:'JetBrains Mono',monospace;font-size:1.52rem;font-weight:600;color:#F8FAFC;white-space:nowrap;line-height:1.25;margin-bottom:4px}
-.kpi .sub{color:#9AA5B8;font-size:.76rem;line-height:1.4}
+/* Panel & KPI Grid: tinggi dikunci sama rata */
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px 20px;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+  box-sizing:border-box;
+  height:100%;
+}
+.kpi{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  height:220px;
+}
+.kpi.blue{border-top:4px solid #2563EB}
+.kpi.teal{border-top:4px solid #0D9488}
+.kpi.amber{border-top:4px solid #D97706}
+.kpi.coral{border-top:4px solid #E11D48}
+.kpi .lbl{color:#475569;font-size:.83rem;font-weight:600;margin-bottom:8px}
+.kpi .val{font-family:'JetBrains Mono',monospace;font-size:1.48rem;font-weight:700;color:#0F172A;white-space:nowrap;line-height:1.25;margin-bottom:6px}
+.kpi .sub{color:#475569;font-size:.76rem;line-height:1.45;min-height:34px}
 .kpi-foot{margin-top:auto}
+.bars-wrap{margin:10px 0 12px}
 
-.hero h1{font-size:2.4rem;font-weight:700;margin:0;line-height:1.15;color:#F8FAFC}
-.hero p{color:#B8C2D4;max-width:68ch;margin:.45rem 0 .9rem;line-height:1.55;font-size:.96rem}
-.meta{display:flex;flex-wrap:wrap;gap:0;margin-bottom:1.3rem}
-.meta span{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#CBD5E1;padding:0 12px;border-left:1px solid var(--line)}
+.hero h1{font-size:2.35rem;font-weight:700;margin:0;line-height:1.15;color:#0F172A}
+.hero p{color:#334155;max-width:68ch;margin:.45rem 0 .9rem;line-height:1.55;font-size:.96rem}
+.meta{display:flex;flex-wrap:wrap;gap:0;margin-bottom:1.25rem}
+.meta span{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#334155;padding:0 12px;border-left:1px solid #CBD5E1}
 .meta span:first-child{padding-left:0;border-left:none}
 
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-family:'JetBrains Mono',monospace;white-space:nowrap}
-.b-gold{color:#FDE047;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.45)}
-.b-teal{color:#5EEAD4;background:rgba(45,212,191,.13);border:1px solid rgba(45,212,191,.45)}
-.b-coral{color:#FDA4AF;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.45)}
-.b-mut{color:#CBD5E1;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.72rem;font-weight:600;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.b-gold{color:#92400E;background:#FEF3C7;border:1px solid #F59E0B}
+.b-teal{color:#0F766E;background:#CCFBF1;border:1px solid #14B8A6}
+.b-coral{color:#9F1239;background:#FFE4E6;border:1px solid #F43F5E}
+.b-blue{color:#1D4ED8;background:#DBEAFE;border:1px solid #60A5FA}
+.b-mut{color:#475569;background:#F1F5F9;border:1px solid #CBD5E1}
 
-.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;display:flex;margin:4px 0}
+.bar{height:7px;border-radius:4px;background:#E2E8F0;overflow:hidden;display:flex;margin:4px 0}
 .bar i{display:block;height:100%}
 .trow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
 .trow:last-child{border-bottom:none}
-.tt{font-weight:600;font-size:.9rem;color:#F1F5F9}.td{color:#9AA5B8;font-size:.76rem;margin-top:3px}
-.note{color:#CBD5E1;font-size:.88rem;line-height:1.6}
-.panel h4{margin:0 0 .6rem;font-size:1.02rem;color:#F8FAFC}
+.tt{font-weight:600;font-size:.9rem;color:#0F172A}.td{color:#475569;font-size:.76rem;margin-top:3px}
+.note{color:#334155;font-size:.88rem;line-height:1.6}
+.panel h4{margin:0 0 .6rem;font-size:1.02rem;color:#0F172A}
 .tbl{width:100%;border-collapse:collapse}
-.tbl th{text-align:left;color:#9AA5B8;font-weight:500;font-size:.78rem;padding:7px 6px;border-bottom:1px solid var(--line)}
-.tbl td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:.86rem;color:#E2E8F0}
-.tbl tr.best td{background:rgba(212,175,55,.09)}
-.bigvar{font-family:'JetBrains Mono',monospace;font-size:1.95rem;font-weight:600;color:#FB7185;margin:.3rem 0}
+.tbl th{text-align:left;color:#475569;font-weight:600;font-size:.78rem;padding:8px 6px;border-bottom:2px solid #E2E8F0;background:#F8FAFC}
+.tbl td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:.86rem;color:#0F172A}
+.tbl tr.best td{background:#EFF6FF}
+.bigvar{font-family:'JetBrains Mono',monospace;font-size:1.95rem;font-weight:700;color:#E11D48;margin:.3rem 0}
 
-/* Tabs & Alert kontras */
-.stTabs [data-baseweb="tab-list"]{gap:10px;border-bottom:1px solid var(--line)}
-.stTabs [data-baseweb="tab"]{font-family:'Space Grotesk',sans-serif;color:#9AA5B8!important;background:transparent}
-.stTabs [aria-selected="true"]{color:#FDE047!important;font-weight:600}
-.stTabs [data-baseweb="tab-highlight"]{background:#D4AF37!important}
-[data-testid="stAlert"] p{color:#E2E8F0!important}
+/* Tabs kontras tinggi */
+.stTabs [data-baseweb="tab-list"]{gap:10px;border-bottom:1px solid #CBD5E1}
+.stTabs [data-baseweb="tab"], .stTabs [data-baseweb="tab"] p{font-family:'Space Grotesk',sans-serif;color:#475569!important;background:transparent;font-weight:600}
+.stTabs [aria-selected="true"], .stTabs [aria-selected="true"] p{color:#1D4ED8!important;font-weight:700}
+.stTabs [data-baseweb="tab-highlight"]{background:#2563EB!important}
+[data-testid="stAlert"] p{color:#0F172A!important}
 </style>
 """), unsafe_allow_html=True)
 
@@ -219,7 +244,6 @@ def from_xlsx(raw):
 @st.cache_data
 def fallback_roll(hist_df):
     """Simulasi rolling σ hanya jika tlkm_rolling_eval.csv tidak ada."""
-    rng = np.random.default_rng(42)
     test = hist_df[hist_df.Split == "Test"].copy().reset_index(drop=True)
     r = hist_df["Return"].values
     n = len(r)
@@ -243,7 +267,6 @@ def load_local_data():
     folders = [here, here / "data"]
     out, src = {}, {}
 
-    # 1. Baca historis (CSV atau XLSX)
     hist_df = None
     for fld in folders:
         p_csv, p_xlsx = fld / FILES["hist"], fld / XLSX_NAME
@@ -262,7 +285,6 @@ def load_local_data():
     hist_df["Date"] = pd.to_datetime(hist_df["Date"])
     out["hist"] = hist_df
 
-    # 2. Baca rolling evaluation CSV jika ada
     roll_df = None
     for fld in folders:
         p = fld / FILES["roll"]
@@ -276,7 +298,6 @@ def load_local_data():
     roll_df["Date"] = pd.to_datetime(roll_df["Date"])
     out["roll"] = roll_df
 
-    # 3. Baca forecast CSV jika ada, kalau tidak pakai angka persis output R
     fc_df = None
     for fld in folders:
         p = fld / FILES["fc"]
@@ -329,24 +350,26 @@ c[0].markdown(H(kpi(
     f"α₁ {f(ALPHA, 4)} + β₁ {f(BETA, 4)} · half-life ≈ {half_life:.0f} hari",
     "Sangat persisten",
     "teal",
-    bar([(ALPHA / PERSIST * 100, GOLD), (BETA / PERSIST * 100, TEAL)]),
+    bar([(ALPHA / PERSIST * 100, AMBER), (BETA / PERSIST * 100, TEAL)]),
+    "teal",
 )), unsafe_allow_html=True)
 c[1].markdown(H(kpi(
     "Model terbaik & tail shape",
     f"AIC {f(-5.3263, 4)}",
-    f"AR(2)–sGARCH(1,1) · ν = {f(NU, 2)}",
+    f"AR(2)–sGARCH(1,1) · ν = {f(NU, 2)} (ekor tebal)",
     "Student-t",
     "gold",
-    bar([(NU / 30 * 100, GOLD)]) + '<div class="sub mono" style="font-size:.68rem">ν pada skala 0–30 (30 ≈ normal)</div>',
-    "gold",
+    bar([(NU / 30 * 100, AMBER)]),
+    "amber",
 )), unsafe_allow_html=True)
 c[2].markdown(H(kpi(
     "Akurasi volatilitas (RMSE)",
     f(VOL["rmse"], 6),
     f"vs variansi konstan {f(VOL['rmse_b'], 6)}",
     f"−{gain:.2%} error".replace(".", ","),
-    "teal",
-    bar([(VOL["rmse"] / VOL["rmse_b"] * 100, TEAL)]) + bar([(100, "#475569")]),
+    "blue",
+    bar([(VOL["rmse"] / VOL["rmse_b"] * 100, BLUE)]) + bar([(100, "#CBD5E1")]),
+    "blue",
 )), unsafe_allow_html=True)
 c[3].markdown(H(kpi(
     "Proyeksi risiko harian T+1",
@@ -354,7 +377,8 @@ c[3].markdown(H(kpi(
     f"T+10: {f(s10, 5)} ({(s10 / s1 - 1):+.1%})".replace(".", ","),
     f"≈ {f(s1 * 100, 2)}% per hari",
     "coral",
-    bar([(100, CORAL)]) + bar([(s10 / s1 * 100, "#7F2A3F")]),
+    bar([(100, CORAL)]) + bar([(s10 / s1 * 100, "#FDA4AF")]),
+    "coral",
 )), unsafe_allow_html=True)
 st.write("")
 
@@ -372,17 +396,17 @@ with t1:
     view = hist if opt == "Semua" else hist[hist.Split == opt.split()[0]]
     ext = view[view.Return.abs() > 3 * sd]
     fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, row_heights=[0.5, 0.5], vertical_spacing=0.07,
+        rows=2, cols=1, shared_xaxes=True, row_heights=[0.5, 0.5], vertical_spacing=0.08,
         subplot_titles=("Harga penutupan (Rp)", "Return harian"),
     )
-    fig.add_trace(go.Scatter(x=view.Date, y=view.Close, name="Close", line=dict(color="#CBD5E1", width=1.4), hovertemplate="%{y:,.0f}"), 1, 1)
-    fig.add_trace(go.Scatter(x=view.Date, y=view.Return, name="Return", line=dict(color=TEAL, width=1), hovertemplate="%{y:.4f}"), 2, 1)
+    fig.add_trace(go.Scatter(x=view.Date, y=view.Close, name="Close", line=dict(color=BLUE, width=1.6), hovertemplate="%{y:,.0f}"), 1, 1)
+    fig.add_trace(go.Scatter(x=view.Date, y=view.Return, name="Return", line=dict(color=TEAL, width=1.1), hovertemplate="%{y:.4f}"), 2, 1)
     fig.add_trace(go.Scatter(x=ext.Date, y=ext.Return, mode="markers", name="Guncangan ekstrem (|r| > 3σ)", marker=dict(color=CORAL, size=6), hovertemplate="%{y:.4f}"), 2, 1)
     test = view[view.Split == "Test"]
     if len(test):
         for rw in (1, 2):
-            label = dict(annotation_text="Data uji", annotation_position="top left", annotation_font_color=GOLD) if rw == 1 else {}
-            fig.add_vrect(x0=test.Date.min(), x1=test.Date.max(), fillcolor=GOLD, opacity=0.08, line_width=0, row=rw, col=1, **label)
+            label = dict(annotation_text="Data uji", annotation_position="top left", annotation_font_color=AMBER) if rw == 1 else {}
+            fig.add_vrect(x0=test.Date.min(), x1=test.Date.max(), fillcolor=AMBER, opacity=0.10, line_width=0, row=rw, col=1, **label)
     fig.update_yaxes(tickformat=".0%", row=2, col=1)
     L.plotly_chart(style(fig, 540), config={"displaylogo": False})
     R.markdown(H(f"""
@@ -393,7 +417,7 @@ with t1:
     {trow("Uji ADF", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
     {trow("Shapiro-Wilk", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
     {trow("ARCH-LM lag 1–20", "seluruh p < 0,05", "Efek ARCH ada", "gold")}
-    {trow("Model mean awal", "MA(5) · AIC = −6.053,498 · p = 0,6996", "Terbaik dari 10", "gold")}
+    {trow("Model mean awal", "MA(5) · AIC = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
 
 # ── Tab 2 ───────────────────────────────────────────────────────────────────
@@ -401,9 +425,9 @@ with t2:
     tr = hist.loc[hist.Split == "Train", "Return"]
     const = tr.std() if roll.Pred_Sigma.median() > 0.005 else tr.var()
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=roll.Date, y=roll.Actual_Vol_Proxy, name="Proksi volatilitas aktual", line=dict(color="#64748B", width=1), hovertemplate="%{y:.6f}"))
-    fig.add_trace(go.Scatter(x=roll.Date, y=roll.Pred_Sigma, name="Prediksi σ model", line=dict(color=TEAL, width=2), hovertemplate="%{y:.6f}"))
-    fig.add_trace(go.Scatter(x=[roll.Date.min(), roll.Date.max()], y=[const, const], name="Variansi konstan", line=dict(color="#E2E8F0", width=1.2, dash="dash"), hovertemplate="%{y:.6f}"))
+    fig.add_trace(go.Scatter(x=roll.Date, y=roll.Actual_Vol_Proxy, name="Proksi volatilitas aktual", line=dict(color="#94A3B8", width=1.1), hovertemplate="%{y:.6f}"))
+    fig.add_trace(go.Scatter(x=roll.Date, y=roll.Pred_Sigma, name="Prediksi σ model", line=dict(color=BLUE, width=2.2), hovertemplate="%{y:.6f}"))
+    fig.add_trace(go.Scatter(x=[roll.Date.min(), roll.Date.max()], y=[const, const], name="Variansi konstan", line=dict(color=AMBER, width=1.6, dash="dash"), hovertemplate="%{y:.6f}"))
     st.plotly_chart(style(fig, 430), config={"displaylogo": False})
 
     def mtable(title, rows):
@@ -438,10 +462,10 @@ with t3:
     var_cum = nominal * (q * np.sqrt((sub.Forecast_Sigma ** 2).sum()) - sub.Forecast_Return.sum())
 
     xl = [f"T+{h}" for h in fc.Horizon]
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.65, 0.35], vertical_spacing=0.08, subplot_titles=("Proyeksi σ", "Proyeksi return"))
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.65, 0.35], vertical_spacing=0.09, subplot_titles=("Proyeksi σ", "Proyeksi return"))
     fig.add_trace(go.Scatter(x=xl, y=fc.Forecast_Sigma, name="σ proyeksi", mode="lines+markers", line=dict(color=TEAL, width=2.5), hovertemplate="%{y:.5f}"), 1, 1)
-    fig.add_trace(go.Scatter(x=[f"T+{hz}"], y=[sel.Forecast_Sigma], name="Horizon dipilih", mode="markers", marker=dict(color=GOLD, size=13, line=dict(color="#0B0F17", width=2)), hovertemplate="%{y:.5f}"), 1, 1)
-    fig.add_trace(go.Bar(x=xl, y=fc.Forecast_Return, name="Return proyeksi", marker_color=SLATE, hovertemplate="%{y:.7f}"), 2, 1)
+    fig.add_trace(go.Scatter(x=[f"T+{hz}"], y=[sel.Forecast_Sigma], name="Horizon dipilih", mode="markers", marker=dict(color=CORAL, size=13, line=dict(color="#FFFFFF", width=2)), hovertemplate="%{y:.5f}"), 1, 1)
+    fig.add_trace(go.Bar(x=xl, y=fc.Forecast_Return, name="Return proyeksi", marker_color=BLUE, hovertemplate="%{y:.7f}"), 2, 1)
     fig.update_yaxes(tickformat=".4f", row=1, col=1)
     L.plotly_chart(style(fig, 490), config={"displaylogo": False})
     R.markdown(H(f"""
@@ -466,7 +490,7 @@ with t4:
         w = min(-np.log10(max(p, 1e-6)), 6) / 6 * 100
         rows += (
             f'<tr><td class="mono">{n_}</td><td class="mono">{f(est, 6)}</td><td class="mono">{f(p, 6)}</td>'
-            f'<td style="width:32%">{bar([(w, TEAL if sig else "#475569")])}</td>'
+            f'<td style="width:32%">{bar([(w, TEAL if sig else "#CBD5E1")])}</td>'
             f'<td><span class="badge b-{"teal" if sig else "mut"}">{stars(p)}</span></td></tr>'
         )
     L.markdown(H(f"""
