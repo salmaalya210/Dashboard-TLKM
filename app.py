@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+import scipy.stats as stats
 import streamlit as st
 from plotly.subplots import make_subplots
 
@@ -48,8 +49,8 @@ DIAG = [
 ]
 # Perbandingan pemilihan model ARMA–GARCH (tahap mean awal vs model final GARCH)
 MODEL_COMP = [
-    ("AR(2)–sGARCH(1,1), Student-t", -5.326301, -5.295790, "Terpilih (AIC & BIC terkecil)", True),
-    ("MA(5) / ARIMA(0,0,5)–sGARCH(1,1), Student-t", -5.324557, -5.280970, "Kandidat dari mean awal", False),
+    ("AR(2)–sGARCH(1,1), Student-t", -5.326301, -5.295790, "Terpilih", True),
+    ("MA(5) / ARIMA(0,0,5)–sGARCH(1,1), Student-t", -5.324557, -5.280970, "Kandidat awal", False),
 ]
 RET = dict(rmse=0.03025468, mae=0.02060136, rmse_b=0.03045045)
 VOL = dict(rmse=0.002837256, mae=0.001042381, rmse_b=0.002894227)
@@ -132,6 +133,69 @@ def style(fig, h=480):
     return fig
 
 
+def make_dist_fig(returns):
+    """Histogram return harian vs kurva Normal."""
+    r = np.asarray(returns, dtype=float)
+    r = r[~np.isnan(r)]
+    mu, sd = float(np.mean(r)), float(np.std(r, ddof=1))
+    x_grid = np.linspace(r.min(), r.max(), 250)
+    pdf_norm = stats.norm.pdf(x_grid, loc=mu, scale=sd)
+
+    fig = go.Figure()
+    fig.add_trace(go.Histogram(
+        x=r,
+        histnorm="probability density",
+        nbinsx=45,
+        name="Return aktual",
+        marker_color=TEAL,
+        opacity=0.65,
+        hovertemplate="Return: %{x:.4f}<br>Densitas: %{y:.2f}<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=x_grid,
+        y=pdf_norm,
+        mode="lines",
+        name="Kurva Normal",
+        line=dict(color=CORAL, width=2.2, dash="dash"),
+        hovertemplate="Return: %{x:.4f}<br>Normal PDF: %{y:.2f}<extra></extra>",
+    ))
+    fig.update_xaxes(title_text="Return harian", tickformat=".0%")
+    fig.update_yaxes(title_text="Densitas")
+    return style(fig, 340)
+
+
+def make_qq_fig(returns):
+    """Q-Q plot return harian terhadap distribusi Normal."""
+    r = np.asarray(returns, dtype=float)
+    r = r[~np.isnan(r)]
+    (osm, osr), (slope, intercept, _) = stats.probplot(r, dist="norm")
+    x_line = np.array([osm.min(), osm.max()])
+    y_line = slope * x_line + intercept
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=osm,
+        y=osr,
+        mode="markers",
+        name="Kuantil sampel",
+        marker=dict(color=BLUE, size=4.5, opacity=0.75),
+        hovertemplate="Teoretis: %{x:.3f}<br>Sampel: %{y:.4f}<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=x_line,
+        y=y_line,
+        mode="lines",
+        name="Garis Normal",
+        line=dict(color=CORAL, width=2, dash="dash"),
+        hoverinfo="skip",
+    ))
+    fig.update_xaxes(title_text="Kuantil teoretis (Normal)")
+    fig.update_yaxes(title_text="Kuantil sampel (Return)")
+    fig = style(fig, 340)
+    fig.update_layout(hovermode="closest")
+    return fig
+
+
 # ── CSS (Tema Terang / Cerah + Tinggi Ke-4 Kotak KPI Sama Rata) ─────────────
 st.markdown(H("""
 <style>
@@ -166,6 +230,7 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
   box-shadow:0 2px 8px rgba(15,23,42,.04);
   box-sizing:border-box;
   height:100%;
+  overflow-x:auto;
 }
 .kpi{
   display:flex;
@@ -418,6 +483,17 @@ with t1:
     {trow("ARCH-LM lag 1–20", "seluruh p < 0,05", "Efek ARCH ada", "gold")}
     {trow("Model mean awal", "MA(5) / ARIMA(0,0,5) · AIC = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
+
+    # Tambahan: Distribusi Return & Q-Q Plot Normalitas
+    st.write("")
+    d1, d2 = st.columns(2)
+    with d1:
+        st.markdown("#### Distribusi Return Harian vs Kurva Normal")
+        st.plotly_chart(make_dist_fig(view["Return"]), use_container_width=True, config={"displaylogo": False})
+    with d2:
+        st.markdown("#### Q-Q Plot Return Harian (Uji Normalitas)")
+        st.plotly_chart(make_qq_fig(view["Return"]), use_container_width=True, config={"displaylogo": False})
+    st.caption("Penyimpangan titik di kedua ujung Q-Q plot dari garis merah mengonfirmasi ekor tebal (fat tails), mendasari pemilihan distribusi Student-t.")
 
 # ── Tab 2 ───────────────────────────────────────────────────────────────────
 with t2:
