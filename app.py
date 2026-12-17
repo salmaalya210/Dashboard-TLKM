@@ -107,9 +107,10 @@ def kpi(lbl, val, sub, badge, kind, bars, accent=""):
 
 def trow(title, detail, verdict, kind):
     return (
-        f'<div class="trow"><div><div class="tt">{title}</div>'
-        f'<div class="td mono">{detail}</div></div>'
+        f'<div class="trow">'
+        f'<div class="trow-head"><span class="tt">{title}</span>'
         f'<span class="badge b-{kind}">{verdict}</span></div>'
+        f'<div class="td mono">{detail}</div></div>'
     )
 
 
@@ -197,9 +198,14 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
 
 .bar{height:7px;border-radius:4px;background:#E2E8F0;overflow:hidden;display:flex;margin:4px 0}
 .bar i{display:block;height:100%}
-.trow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+
+/* Baris Temuan & Diagnostik rapi (judul + badge di atas, detail di bawah) */
+.trow{display:flex;flex-direction:column;gap:4px;padding:11px 0;border-bottom:1px solid var(--line)}
 .trow:last-child{border-bottom:none}
-.tt{font-weight:600;font-size:.9rem;color:#0F172A}.td{color:#475569;font-size:.76rem;margin-top:3px}
+.trow-head{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.tt{font-weight:600;font-size:.9rem;color:#0F172A}
+.td{color:#475569;font-size:.78rem;line-height:1.45}
+
 .note{color:#334155;font-size:.88rem;line-height:1.6}
 .panel h4{margin:0 0 .6rem;font-size:1.02rem;color:#0F172A}
 .tbl{width:100%;border-collapse:collapse}
@@ -384,7 +390,7 @@ t1, t2, t3, t4 = st.tabs([
 
 # ── Tab 1 ───────────────────────────────────────────────────────────────────
 with t1:
-    L, R = st.columns([2.2, 1])
+    L, R = st.columns([1.8, 1.2])
     sd = hist.loc[hist.Split == "Train", "Return"].std()
     view = hist if opt == "Semua" else hist[hist.Split == opt.split()[0]]
     ext = view[view.Return.abs() > 3 * sd]
