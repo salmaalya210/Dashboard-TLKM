@@ -22,7 +22,7 @@ REQ = {
 # Palet warna cerah & kontras tinggi (ColorHunt-friendly: Navy/Blue/Teal/Coral/Amber)
 NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
 
-# ── Hasil model final (Persis dari Output R) ────────────────────────────────
+# ── Hasil model final (dari Output R) ───────────────────────────────────────
 NU, ALPHA, BETA = 5.117663, 0.039854, 0.951214
 PERSIST = ALPHA + BETA  # 0.991068
 PARAMS = [  # (nama, estimasi, p-value)
@@ -49,7 +49,7 @@ DIAG = [
 RET = dict(rmse=0.03025468, mae=0.02060136, rmse_b=0.03045045)
 VOL = dict(rmse=0.002837256, mae=0.001042381, rmse_b=0.002894227)
 
-# Proyeksi 10 hari persis dari output `ramalTLKM` di R
+# Proyeksi 10 hari dari output ramalTLKM di R
 FORECAST_R = pd.DataFrame({
     "Horizon": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     "Forecast_Return": [
@@ -63,7 +63,7 @@ FORECAST_R = pd.DataFrame({
 })
 
 st.set_page_config(
-    page_title="TLKM Volatility Lab | ARMA-GARCH",
+    page_title="Analisis & Proyeksi Volatilitas Saham TLKM | ARMA–GARCH",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -177,8 +177,8 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
 .kpi-foot{margin-top:auto}
 .bars-wrap{margin:10px 0 12px}
 
-.hero h1{font-size:2.35rem;font-weight:700;margin:0;line-height:1.15;color:#0F172A}
-.hero p{color:#334155;max-width:68ch;margin:.45rem 0 .9rem;line-height:1.55;font-size:.96rem}
+.hero h1{font-size:2.15rem;font-weight:700;margin:0;line-height:1.2;color:#0F172A}
+.hero p{color:#334155;max-width:72ch;margin:.45rem 0 .9rem;line-height:1.55;font-size:.96rem}
 .meta{display:flex;flex-wrap:wrap;gap:0;margin-bottom:1.25rem}
 .meta span{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#334155;padding:0 12px;border-left:1px solid #CBD5E1}
 .meta span:first-child{padding-left:0;border-left:none}
@@ -226,7 +226,7 @@ def from_xlsx(raw):
     }).dropna()
     d["Date"] = d["Date"].dt.normalize()
     d = d.sort_values("Date").reset_index(drop=True)
-    # Simple return persis seperti di R: diff(Close) / head(Close, -1)
+    # Simple return: diff(Close) / head(Close, -1)
     d["Return"] = d["Close"].pct_change()
     d = d.dropna(subset=["Return"]).reset_index(drop=True)
     d["Split"] = np.where(d.index < int(len(d) * 0.8), "Train", "Test")
@@ -313,7 +313,7 @@ half_life = np.log(0.5) / np.log(PERSIST)
 
 # ── Sidebar ─────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("### TLKM Volatility Lab")
+    st.markdown("### Dashboard Volatilitas TLKM")
     st.markdown(H('<span class="badge b-teal">Data Terhubung · GitHub</span>'), unsafe_allow_html=True)
     st.caption(
         " · ".join(f"{n}: {src[k]}" for k, n in (("hist", "Historis"), ("roll", "Evaluasi"), ("fc", "Proyeksi")))
@@ -323,9 +323,9 @@ with st.sidebar:
 
 # ── Hero + KPI ──────────────────────────────────────────────────────────────
 st.markdown(H("""
-<div class="hero"><h1>TLKM Volatility Lab</h1>
-<p>Pemodelan volatilitas saham PT Telkom Indonesia Tbk dengan pendekatan ARMA–ARCH/GARCH:
-dari bukti volatility clustering hingga proyeksi risiko harian.</p>
+<div class="hero"><h1>Analisis & Proyeksi Volatilitas Saham TLKM</h1>
+<p>Pemodelan return dan risiko harian PT Telkom Indonesia Tbk menggunakan metode ARMA–ARCH/GARCH:
+dari identifikasi volatility clustering, evaluasi model, hingga proyeksi 10 hari bursa ke depan.</p>
 <div class="meta"><span>TLKM.JK</span><span>Yahoo Finance</span><span>26 Nov 2020 – 8 Des 2026</span>
 <span>1.451 observasi</span><span>Latih 1.160</span><span>Uji 291</span></div></div>
 """), unsafe_allow_html=True)
@@ -373,7 +373,7 @@ st.write("")
 t1, t2, t3, t4 = st.tabs([
     "Dinamika pasar",
     "Evaluasi 1-step rolling",
-    "Proyeksi 10 hari (ramalTLKM)",
+    "Proyeksi 10 hari",
     "Lab parameter & diagnostik",
 ])
 
@@ -435,7 +435,7 @@ with t2:
         ("RMSE", f(VOL["rmse"], 9), f(VOL["rmse_b"], 9), imp(VOL["rmse"], VOL["rmse_b"]), True),
         ("MAE", f(VOL["mae"], 9), "–", "–", False),
     ])), unsafe_allow_html=True)
-    st.caption("Evaluasi 1-step rolling pada 291 data uji (parameter tetap dari data latih). Metrik di atas persis sesuai output R.")
+    st.caption("Evaluasi 1-step rolling pada 291 data uji (parameter tetap dari data latih).")
 
 # ── Tab 3 ───────────────────────────────────────────────────────────────────
 with t3:
@@ -459,7 +459,7 @@ with t3:
     )
     R.markdown(H(f"""
     <div class="panel"><h4>Tabel Proyeksi 10 Hari Bursa</h4>
-    <p class="note" style="font-size:.82rem;margin-bottom:10px">Diambil persis dari output <code>ramalTLKM</code> pada model AR(2)–sGARCH(1,1) Student-t (data penuh).</p>
+    <p class="note" style="font-size:.82rem;margin-bottom:10px">Hasil peramalan model AR(2)–sGARCH(1,1) Student-t pada data penuh.</p>
     <table class="tbl">
     <tr><th>Horizon</th><th>Return (Series)</th><th>Volatilitas (Sigma)</th></tr>
     {fc_rows}
