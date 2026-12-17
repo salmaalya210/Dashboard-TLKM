@@ -6,7 +6,6 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
-from scipy import stats
 
 # ── Konfigurasi ─────────────────────────────────────────────────────────────
 XLSX_NAME = "data_saham_TLKM.xlsx"
@@ -79,10 +78,6 @@ def f(x, d=4):
     return f"{x:,.{d}f}".translate(str.maketrans(",.", ".,"))
 
 
-def rp(x):
-    return "Rp " + f"{x:,.0f}".replace(",", ".")
-
-
 def stars(p):
     return "***" if p < 0.01 else "**" if p < 0.05 else "*" if p < 0.1 else "ns"
 
@@ -152,8 +147,6 @@ header[data-testid="stHeader"]{background:transparent!important}
 [data-testid="stSidebar"]{background:#FFFFFF!important;border-right:1px solid var(--line)}
 [data-testid="stSidebar"] *{color:#0F172A!important}
 [data-testid="stSidebar"] .stCaption,[data-testid="stSidebar"] small{color:#475569!important}
-[data-testid="stSidebar"] input{background:#F8FAFC!important;color:#0F172A!important;border:1px solid #CBD5E1!important}
-[data-testid="stSidebar"] button{background:#F1F5F9!important;color:#0F172A!important;border:1px solid #CBD5E1!important}
 
 h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01em;color:#0F172A!important}
 .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
@@ -208,7 +201,6 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
 .tbl th{text-align:left;color:#475569;font-weight:600;font-size:.78rem;padding:8px 6px;border-bottom:2px solid #E2E8F0;background:#F8FAFC}
 .tbl td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:.86rem;color:#0F172A}
 .tbl tr.best td{background:#EFF6FF}
-.bigvar{font-family:'JetBrains Mono',monospace;font-size:1.95rem;font-weight:700;color:#E11D48;margin:.3rem 0}
 
 /* Tabs kontras tinggi */
 .stTabs [data-baseweb="tab-list"]{gap:10px;border-bottom:1px solid #CBD5E1}
@@ -328,10 +320,6 @@ with st.sidebar:
     )
     st.divider()
     opt = st.radio("Rentang data", ["Semua", "Train 80%", "Test 20%"])
-    st.divider()
-    st.markdown("**Simulator risiko**")
-    nominal = st.number_input("Nominal investasi (Rp)", min_value=1_000_000, value=100_000_000, step=10_000_000)
-    conf = st.radio("Tingkat kepercayaan VaR", [0.95, 0.99], format_func=lambda x: f"{x:.0%}", horizontal=True)
 
 # ── Hero + KPI ──────────────────────────────────────────────────────────────
 st.markdown(H("""
@@ -385,7 +373,7 @@ st.write("")
 t1, t2, t3, t4 = st.tabs([
     "Dinamika pasar",
     "Evaluasi 1-step rolling",
-    "Proyeksi & simulator VaR",
+    "Proyeksi 10 hari (ramalTLKM)",
     "Lab parameter & diagnostik",
 ])
 
@@ -452,34 +440,30 @@ with t2:
 # ── Tab 3 ───────────────────────────────────────────────────────────────────
 with t3:
     L, R = st.columns([1.6, 1])
-    hz = st.slider("Horizon (hari bursa)", 1, 10, 1, format="T+%d")
-    sel = fc[fc.Horizon == hz].iloc[0]
-    sub = fc[fc.Horizon <= hz]
-    q = stats.t.ppf(conf, NU) * np.sqrt((NU - 2) / NU)
-    qn = stats.norm.ppf(conf)
-    var_day = nominal * (q * sel.Forecast_Sigma - sel.Forecast_Return)
-    var_norm = nominal * (qn * sel.Forecast_Sigma - sel.Forecast_Return)
-    var_cum = nominal * (q * np.sqrt((sub.Forecast_Sigma ** 2).sum()) - sub.Forecast_Return.sum())
-
     xl = [f"T+{h}" for h in fc.Horizon]
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.65, 0.35], vertical_spacing=0.09, subplot_titles=("Proyeksi σ", "Proyeksi return"))
+    fig = make_subplots(
+        rows=2, cols=1, shared_xaxes=True, row_heights=[0.6, 0.4], vertical_spacing=0.1,
+        subplot_titles=("Proyeksi volatilitas (σ)", "Proyeksi return (Series)"),
+    )
     fig.add_trace(go.Scatter(x=xl, y=fc.Forecast_Sigma, name="σ proyeksi", mode="lines+markers", line=dict(color=TEAL, width=2.5), hovertemplate="%{y:.5f}"), 1, 1)
-    fig.add_trace(go.Scatter(x=[f"T+{hz}"], y=[sel.Forecast_Sigma], name="Horizon dipilih", mode="markers", marker=dict(color=CORAL, size=13, line=dict(color="#FFFFFF", width=2)), hovertemplate="%{y:.5f}"), 1, 1)
     fig.add_trace(go.Bar(x=xl, y=fc.Forecast_Return, name="Return proyeksi", marker_color=BLUE, hovertemplate="%{y:.7f}"), 2, 1)
     fig.update_yaxes(tickformat=".4f", row=1, col=1)
     L.plotly_chart(style(fig, 490), config={"displaylogo": False})
+
+    fc_rows = "".join(
+        f'<tr class="{"best" if int(row.Horizon) == 1 else ""}">'
+        f'<td class="mono">T+{int(row.Horizon)}</td>'
+        f'<td class="mono">{f(row.Forecast_Return, 7)}</td>'
+        f'<td class="mono">{f(row.Forecast_Sigma, 5)}</td></tr>'
+        for row in fc.itertuples()
+    )
     R.markdown(H(f"""
-    <div class="panel"><h4>Value-at-Risk · T+{hz} · {conf:.0%}</h4>
-    <div class="td mono">Kerugian maksimum 1 hari pada T+{hz}</div>
-    <div class="bigvar">{rp(var_day)}</div>
-    <span class="badge b-coral">{f(var_day / nominal * 100, 2)}% dari nominal</span>
-    <table class="tbl" style="margin-top:14px">
-    <tr><td>σ T+{hz}</td><td class="mono">{f(sel.Forecast_Sigma, 5)}</td></tr>
-    <tr><td>Kuantil Student-t (ν = {f(NU, 2)}, var = 1)</td><td class="mono">{f(q, 4)}</td></tr>
-    <tr><td>Kuantil normal</td><td class="mono">{f(qn, 4)}</td></tr>
-    <tr><td>VaR bila diasumsikan normal</td><td class="mono">{rp(var_norm)}</td></tr>
-    <tr class="best"><td>VaR kumulatif T+1 s.d. T+{hz}</td><td class="mono">{rp(var_cum)}</td></tr></table>
-    <p class="note" style="font-size:.78rem;margin-top:10px">Angka proyeksi return dan σ diambil persis dari output <code>ramalTLKM</code> di R.</p></div>"""), unsafe_allow_html=True)
+    <div class="panel"><h4>Tabel Proyeksi 10 Hari Bursa</h4>
+    <p class="note" style="font-size:.82rem;margin-bottom:10px">Diambil persis dari output <code>ramalTLKM</code> pada model AR(2)–sGARCH(1,1) Student-t (data penuh).</p>
+    <table class="tbl">
+    <tr><th>Horizon</th><th>Return (Series)</th><th>Volatilitas (Sigma)</th></tr>
+    {fc_rows}
+    </table></div>"""), unsafe_allow_html=True)
 
 # ── Tab 4 ───────────────────────────────────────────────────────────────────
 with t4:
