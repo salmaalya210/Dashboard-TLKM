@@ -501,24 +501,32 @@ with t1:
     A, B = st.columns(2, gap="medium")
 
     A.markdown(H(f"""
-    <div class="panel" style="min-height:430px"><h4>Temuan utama</h4>
-    <p class="note">Return saham PT Telkom Indonesia Tbk bergerombol: periode tenang dan bergejolak datang berkelompok, dan {len(ext)} hari pada rentang
-    ini melewati 3σ data latih (titik merah). Kurtosis tinggi (11,24) dan ekor tebal mendasari pemodelan GARCH berdistribusi Student-t.</p>
-    <div class="stat-grid">
-      <div class="stat-box"><div class="sl">Mean</div><div class="sv">−0,000122</div></div>
-      <div class="stat-box"><div class="sl">SD</div><div class="sv">0,021027</div></div>
-      <div class="stat-box"><div class="sl">Skewness</div><div class="sv">0,108635</div></div>
-      <div class="stat-box"><div class="sl">Kurtosis</div><div class="sv">11,236131</div></div>
-    </div>
-    {trow("Uji ADF harga (D.TLKM)", "Dickey-Fuller = −2,0665 · lag 11 · p = 0,5502", "Tidak stasioner", "coral")}
-    {trow("Uji ADF return (train)", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
+    <div class="panel" style="min-height:420px;display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <h4>Temuan utama</h4>
+        <p class="note">Return saham PT Telkom Indonesia Tbk bergerombol: periode tenang dan bergejolak datang berkelompok, dan {len(ext)} hari pada rentang
+        ini melewati 3σ data latih (titik merah). Kurtosis tinggi (11,24) dan ekor tebal mendasari pemodelan GARCH berdistribusi Student-t.</p>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="sl">Mean</div><div class="sv">−0,000122</div></div>
+          <div class="stat-box"><div class="sl">SD</div><div class="sv">0,021027</div></div>
+          <div class="stat-box"><div class="sl">Skewness</div><div class="sv">0,108635</div></div>
+          <div class="stat-box"><div class="sl">Kurtosis</div><div class="sv">11,236131</div></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:12px 14px;border-radius:18px 18px 18px 6px;background:#F5F0FF;font-size:.82rem;color:#4C3B7A;line-height:1.5">
+        <b>Inti diagnostik:</b> Data return sudah stasioner dan tidak ada autokorelasi sisa di residual MA(5), tetapi <b>tidak normal</b> dan masih mengandung <b>efek ARCH</b> — sehingga dilanjutkan ke pemodelan <b>MA(5)–sGARCH(1,1) Student-t</b>.
+      </div>
     </div>"""), unsafe_allow_html=True)
+
     B.markdown(H(f"""
-    <div class="panel" style="min-height:430px"><h4>Uji residual &amp; pemilihan model mean</h4>
-    {trow("Shapiro-Wilk (residual MA(5))", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
-    {trow("Ljung-Box (residual MA(5))", "X² = 3,0024 · df 5 · p = 0,6996", "Lolos", "teal")}
-    {trow("ARCH-LM lag 1–20", "seluruh p < 0,05 (0,00017 – 0,00383)", "Efek ARCH ada", "gold")}
-    {trow("Model mean awal (arima)", "MA(5) / ARIMA(0,0,5) · AIC total = −6.053,498", "Terbaik dari 10", "blue")}
+    <div class="panel" style="min-height:420px">
+      <h4>Uji diagnostik &amp; pemilihan model mean</h4>
+      {trow("Uji ADF harga (D.TLKM)", "Dickey-Fuller = −2,0665 · lag 11 · p = 0,5502", "Tidak stasioner", "coral")}
+      {trow("Uji ADF return (train)", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
+      {trow("Shapiro-Wilk (residual MA(5))", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
+      {trow("Ljung-Box (residual MA(5))", "X² = 3,0024 · df 5 · p = 0,6996", "Lolos", "teal")}
+      {trow("ARCH-LM lag 1–20", "seluruh p < 0,05 (0,00017 – 0,00383)", "Efek ARCH ada", "gold")}
+      {trow("Model mean awal (arima)", "MA(5) / ARIMA(0,0,5) · AIC total = −6.053,498", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
 
     # Q-Q Plot Normalitas (langsung dari residual model MA(5) data latih)
