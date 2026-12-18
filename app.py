@@ -480,7 +480,6 @@ t1, t2, t3, t4 = st.tabs([
 
 # ── Tab 1 ───────────────────────────────────────────────────────────────────
 with t1:
-    L, R = st.columns([1.75, 1.25], gap="medium")
     sd = hist.loc[hist.Split == "Train", "Return"].std()
     view = hist if opt == "Semua" else hist[hist.Split == opt.split()[0]]
     ext = view[view.Return.abs() > 3 * sd]
@@ -497,10 +496,12 @@ with t1:
             label = dict(annotation_text="Data uji", annotation_position="top left", annotation_font_color=AMBER) if rw == 1 else {}
             fig.add_vrect(x0=test.Date.min(), x1=test.Date.max(), fillcolor=AMBER, opacity=0.10, line_width=0, row=rw, col=1, **label)
     fig.update_yaxes(tickformat=".0%", row=2, col=1)
-    L.plotly_chart(style(fig, 680), use_container_width=True, config={"displaylogo": False})
+    st.plotly_chart(style(fig, 560), use_container_width=True, config={"displaylogo": False})
+    st.write("")
+    A, B = st.columns(2, gap="medium")
 
-    R.markdown(H(f"""
-    <div class="panel"><h4>Temuan utama</h4>
+    A.markdown(H(f"""
+    <div class="panel" style="min-height:430px"><h4>Temuan utama</h4>
     <p class="note">Return saham PT Telkom Indonesia Tbk bergerombol: periode tenang dan bergejolak datang berkelompok, dan {len(ext)} hari pada rentang
     ini melewati 3σ data latih (titik merah). Kurtosis tinggi (11,24) dan ekor tebal mendasari pemodelan GARCH berdistribusi Student-t.</p>
     <div class="stat-grid">
@@ -511,6 +512,9 @@ with t1:
     </div>
     {trow("Uji ADF harga (D.TLKM)", "Dickey-Fuller = −2,0665 · lag 11 · p = 0,5502", "Tidak stasioner", "coral")}
     {trow("Uji ADF return (train)", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
+    </div>"""), unsafe_allow_html=True)
+    B.markdown(H(f"""
+    <div class="panel" style="min-height:430px"><h4>Uji residual &amp; pemilihan model mean</h4>
     {trow("Shapiro-Wilk (residual MA(5))", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
     {trow("Ljung-Box (residual MA(5))", "X² = 3,0024 · df 5 · p = 0,6996", "Lolos", "teal")}
     {trow("ARCH-LM lag 1–20", "seluruh p < 0,05 (0,00017 – 0,00383)", "Efek ARCH ada", "gold")}
