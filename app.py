@@ -24,42 +24,45 @@ REQ = {
 # Palet warna cerah & kontras tinggi
 NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
 
-# ── Hasil model final (dari Output R: ArchGarch_TLKM.docx) ──────────────────
-NU, ALPHA, BETA = 5.117663, 0.039854, 0.951214
-PERSIST = ALPHA + BETA  # 0.991068
-PARAMS = [  # (nama, estimasi, p-value)
-    ("mu", -0.000090, 0.813821),
-    ("ar1", -0.081273, 0.004408),
-    ("ar2", -0.078671, 0.005760),
-    ("omega", 0.000003, 0.798898),
-    ("alpha1", 0.039854, 0.399188),
-    ("beta1", 0.951214, 0.000000),
-    ("shape (ν)", 5.117663, 0.000987),
+# ── Hasil model final (dari Output R: Revisi-ArchGarch_TLKM.docx) ───────────
+OMEGA, ALPHA, BETA, NU = 0.000003, 0.037616, 0.954539, 5.232153
+PERSIST = ALPHA + BETA  # 0.992155
+
+PARAMS = [  # (nama, estimasi, p-value Optimal Parameters)
+    ("mu", -0.000068, 0.849844),
+    ("ma1", -0.076766, 0.007379),
+    ("ma2", -0.076738, 0.007670),
+    ("ma3", 0.038975, 0.160625),
+    ("ma4", -0.032318, 0.245237),
+    ("ma5", -0.047960, 0.093801),
+    ("omega", 0.000003, 0.578726),
+    ("alpha1", 0.037616, 0.044403),
+    ("beta1", 0.954539, 0.000000),
+    ("shape (ν)", 5.232153, 0.000002),
 ]
+
 INFO = [
-    ("LogLikelihood", 3096.255, 3),
-    ("AIC (per obs.)", -5.3263, 4),
-    ("BIC (per obs.)", -5.2958, 4),
-    ("Shibata", -5.3264, 4),
-    ("Hannan-Quinn", -5.3148, 4),
+    ("LogLikelihood", 3098.243, 3),
+    ("AIC (per obs.)", -5.3246, 4),
+    ("BIC (per obs.)", -5.2810, 4),
+    ("Shibata", -5.3247, 4),
+    ("Hannan-Quinn", -5.3081, 4),
 ]
+
 DIAG = [
-    ("Ljung-Box residual (z)", "X² = 14,401", "df 8", 0.07189),
-    ("Ljung-Box kuadrat residual (z²)", "X² = 9,9746", "df 10", 0.4427),
-    ("ARCH-LM (z)", "χ² = 12,159", "df 10", 0.2745),
+    ("Ljung-Box residual (z)", "X² = 6,6743", "df 5", 0.2460),
+    ("Ljung-Box kuadrat residual (z²)", "X² = 10,230", "df 10", 0.4205),
+    ("ARCH-LM (z)", "χ² = 12,645", "df 10", 0.2442),
 ]
-# 7a. Pemilihan orde GARCH (mean_order = c(2,0), sGARCH Student-t)
+
+# 7. Pemilihan orde GARCH (mean_order = c(0,5) / MA(5), sGARCH Student-t)
 GARCH_ORDER_COMP = [
-    ("sGARCH(1,0)", -5.298792, -5.272640, -5.288924, False),
-    ("sGARCH(1,1)", -5.326301, -5.295790, -5.314789, True),
-    ("sGARCH(1,2)", -5.325397, -5.290526, -5.312239, False),
-    ("sGARCH(2,2)", -5.323672, -5.284444, -5.308871, False),
+    ("sGARCH(1,0)", -5.299653, -5.260424, -5.299772, -5.284851, False),
+    ("sGARCH(1,1)", -5.324557, -5.280970, -5.324704, -5.308111, True),
+    ("sGARCH(1,2)", -5.323761, -5.275815, -5.323939, -5.305670, False),
+    ("sGARCH(2,2)", -5.322037, -5.269732, -5.322248, -5.302301, False),
 ]
-# 7b. Perbandingan pemilihan model ARMA–GARCH (tahap mean awal vs model final GARCH)
-MODEL_COMP = [
-    ("AR(2)–sGARCH(1,1), Student-t", -5.326301, -5.295790, "Terpilih", True),
-    ("MA(5) / ARIMA(0,0,5)–sGARCH(1,1), Student-t", -5.324557, -5.280970, "Kandidat awal", False),
-]
+
 # Tahap 4: Perbandingan 10 kandidat ARMA awal (AIC total dari arima(..., method="ML"))
 ARMA_INIT = [
     ("MRt1 · ARMA(1,0,6)", -6050.010, False),
@@ -73,24 +76,25 @@ ARMA_INIT = [
     ("MRt9 · ARMA(3,0,5)", -6048.523, False),
     ("MRt10 · MA(6) / ARIMA(0,0,6)", -6052.012, False),
 ]
-RET = dict(rmse=0.03025468, mae=0.02060136, rmse_b=0.03045045)
-VOL = dict(rmse=0.002837256, mae=0.001042381, rmse_b=0.002894227)
 
-# Proyeksi 10 hari dari output ramalTLKM di R
+RET = dict(rmse=0.03012965, mae=0.02063071, rmse_b=0.03045045)
+VOL = dict(rmse=0.002836785, mae=0.00104081, rmse_b=0.002894227)
+
+# Proyeksi 10 hari dari output ramalTLKM (MA(5)-sGARCH(1,1) data penuh)
 FORECAST_R = pd.DataFrame({
     "Horizon": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     "Forecast_Return": [
-        0.0001945, -0.0013925, -0.0001908, -0.0001509, -0.0002459,
-        -0.0002425, -0.0002354, -0.0002362, -0.0002367, -0.0002366,
+        0.0015880, -0.0024970, 0.00004781, -0.0001717, -0.0007577,
+        -0.0002050, -0.0002050, -0.0002050, -0.0002050, -0.0002050,
     ],
     "Forecast_Sigma": [
-        0.02265, 0.02261, 0.02258, 0.02255, 0.02252,
-        0.02249, 0.02246, 0.02243, 0.02241, 0.02238,
+        0.02239, 0.02237, 0.02234, 0.02231, 0.02229,
+        0.02226, 0.02224, 0.02222, 0.02220, 0.02218,
     ],
 })
 
 st.set_page_config(
-    page_title="Analisis & Proyeksi Volatilitas Saham PT Telkom Indonesia Tbk | ARMA–GARCH",
+    page_title="Analisis & Proyeksi Volatilitas Saham PT Telkom Indonesia Tbk | MA(5)–sGARCH(1,1)",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -223,7 +227,7 @@ header[data-testid="stHeader"]{background:transparent!important}
 h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01em;color:#0F172A!important}
 .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
 
-/* Panel & KPI Grid: tinggi rapi tanpa badge/bar dekoratif */
+/* Panel & KPI Grid */
 .panel{
   background:var(--card);
   border:1px solid var(--line);
@@ -266,11 +270,16 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
 .bar i{display:block;height:100%}
 
 /* Baris Temuan & Diagnostik rapi */
-.trow{display:flex;flex-direction:column;gap:4px;padding:11px 0;border-bottom:1px solid var(--line)}
+.trow{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}
 .trow:last-child{border-bottom:none}
 .trow-head{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
 .tt{font-weight:600;font-size:.9rem;color:#0F172A}
 .td{color:#475569;font-size:.78rem;line-height:1.45}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 6px}
+.stat-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px}
+.stat-box .sl{font-size:.72rem;color:#64748B;font-weight:600}
+.stat-box .sv{font-family:'JetBrains Mono',monospace;font-size:.94rem;color:#0F172A;font-weight:700;margin-top:2px}
 
 .note{color:#334155;font-size:.88rem;line-height:1.6}
 .panel h4{margin:0 0 .6rem;font-size:1.02rem;color:#0F172A}
@@ -317,14 +326,14 @@ def fallback_roll(hist_df):
     r = hist_df["Return"].values
     n = len(r)
     h = np.empty(n)
-    h[0] = 3e-6 / (1 - PERSIST)
+    h[0] = OMEGA / (1 - PERSIST)
     for i in range(1, n):
-        h[i] = 3e-6 + ALPHA * r[i - 1] ** 2 + BETA * h[i - 1]
+        h[i] = OMEGA + ALPHA * r[i - 1] ** 2 + BETA * h[i - 1]
     nt = int(n * 0.8)
     return pd.DataFrame({
         "Date": test["Date"],
         "Actual_Return": test["Return"],
-        "Pred_Return": -0.00009,
+        "Pred_Return": -0.000068,
         "Actual_Vol_Proxy": np.abs(test["Return"]),
         "Pred_Sigma": np.sqrt(h[nt:]),
     })
@@ -391,20 +400,20 @@ half_life = np.log(0.5) / np.log(PERSIST)
 # ── Sidebar ─────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("### Volatilitas Saham Telkom Indonesia")
-    st.caption("Sumber data terhubung dari repository GitHub")
+    st.caption("Model final: MA(5)–sGARCH(1,1) · Student-t")
     st.caption(
         " · ".join(f"{n}: {src[k]}" for k, n in (("hist", "Historis"), ("roll", "Evaluasi"), ("fc", "Proyeksi")))
     )
     st.divider()
     opt = st.radio("Rentang data", ["Semua", "Train 80%", "Test 20%"])
 
-# ── Hero + KPI (Bersih tanpa badge kapsul & bar dekoratif) ──────────────────
+# ── Hero + KPI ──────────────────────────────────────────────────────────────
 st.markdown(H("""
 <div class="hero"><h1>Analisis & Proyeksi Volatilitas Saham PT Telkom Indonesia Tbk</h1>
-<p>Pemodelan return dan risiko harian PT Telkom Indonesia (Persero) Tbk menggunakan metode ARMA–ARCH/GARCH:
-dari identifikasi volatility clustering, perbandingan model mean & volatilitas, hingga proyeksi 10 hari bursa ke depan.</p>
+<p>Pemodelan return dan risiko harian PT Telkom Indonesia (Persero) Tbk menggunakan metode MA(5)–sGARCH(1,1) berdistribusi Student-t:
+dari identifikasi volatility clustering, pemilihan orde GARCH, hingga proyeksi 10 hari bursa ke depan.</p>
 <div class="meta"><span>PT Telkom Indonesia (Persero) Tbk (TLKM.JK)</span><span>Yahoo Finance</span>
-<span>26 Nov 2020 – 8 Des 2026</span><span>1.451 observasi</span><span>Latih 1.160</span><span>Uji 291</span></div></div>
+<span>1.451 observasi return</span><span>Latih 1.160 (80%)</span><span>Uji 291 (20%)</span></div></div>
 """), unsafe_allow_html=True)
 
 gain = (VOL["rmse_b"] - VOL["rmse"]) / VOL["rmse_b"]
@@ -418,8 +427,8 @@ c[0].markdown(H(kpi(
 )), unsafe_allow_html=True)
 c[1].markdown(H(kpi(
     "Model Terbaik",
-    f"AIC {f(-5.3263, 4)}",
-    f"AR(2)–sGARCH(1,1) · Distribusi Student-t",
+    f"AIC {f(-5.3246, 4)}",
+    "MA(5)–sGARCH(1,1) · Distribusi Student-t",
     f"Derajat bebas ν = {f(NU, 2)} (per obs. / rugarch)",
     "amber",
 )), unsafe_allow_html=True)
@@ -448,7 +457,7 @@ t1, t2, t3, t4 = st.tabs([
 
 # ── Tab 1 ───────────────────────────────────────────────────────────────────
 with t1:
-    L, R = st.columns([1.8, 1.2])
+    L, R = st.columns([1.75, 1.25])
     sd = hist.loc[hist.Split == "Train", "Return"].std()
     view = hist if opt == "Semua" else hist[hist.Split == opt.split()[0]]
     ext = view[view.Return.abs() > 3 * sd]
@@ -465,13 +474,19 @@ with t1:
             label = dict(annotation_text="Data uji", annotation_position="top left", annotation_font_color=AMBER) if rw == 1 else {}
             fig.add_vrect(x0=test.Date.min(), x1=test.Date.max(), fillcolor=AMBER, opacity=0.10, line_width=0, row=rw, col=1, **label)
     fig.update_yaxes(tickformat=".0%", row=2, col=1)
-    L.plotly_chart(style(fig, 540), config={"displaylogo": False})
+    L.plotly_chart(style(fig, 560), config={"displaylogo": False})
     R.markdown(H(f"""
     <div class="panel"><h4>Temuan utama</h4>
     <p class="note">Return saham PT Telkom Indonesia Tbk bergerombol: periode tenang dan bergejolak datang berkelompok, dan {len(ext)} hari pada rentang
-    ini melewati 3σ data latih (titik merah). Ekor distribusi lebih tebal dari normal, sehingga volatilitas dimodelkan
-    dengan GARCH berdistribusi Student-t.</p>
-    {trow("Uji ADF", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
+    ini melewati 3σ data latih (titik merah). Kurtosis tinggi (11,24) dan ekor tebal mendasari pemodelan GARCH berdistribusi Student-t.</p>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="sl">Mean</div><div class="sv">−0,000122</div></div>
+      <div class="stat-box"><div class="sl">SD</div><div class="sv">0,021027</div></div>
+      <div class="stat-box"><div class="sl">Skewness</div><div class="sv">0,108635</div></div>
+      <div class="stat-box"><div class="sl">Kurtosis</div><div class="sv">11,236131</div></div>
+    </div>
+    {trow("Uji ADF harga (D.TLKM)", "Dickey-Fuller = −2,0665 · lag 11 · p = 0,5502", "Tidak stasioner", "coral")}
+    {trow("Uji ADF return (train)", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
     {trow("Shapiro-Wilk (residual MA(5))", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
     {trow("Ljung-Box (residual MA(5))", "X² = 3,0024 · df 5 · p = 0,6996", "Lolos", "teal")}
     {trow("ARCH-LM lag 1–20", "seluruh p < 0,05 (0,00017 – 0,00383)", "Efek ARCH ada", "gold")}
@@ -512,7 +527,7 @@ with t2:
         ("RMSE", f(VOL["rmse"], 9), f(VOL["rmse_b"], 9), imp(VOL["rmse"], VOL["rmse_b"]), True),
         ("MAE", f(VOL["mae"], 9), "–", "–", False),
     ])), unsafe_allow_html=True)
-    st.caption("Evaluasi 1-step rolling pada 291 data uji (parameter tetap dari data latih).")
+    st.caption("Evaluasi 1-step rolling pada 291 data uji menggunakan model MA(5)–sGARCH(1,1) Student-t (parameter tetap dari data latih).")
 
 # ── Tab 3 ───────────────────────────────────────────────────────────────────
 with t3:
@@ -536,7 +551,7 @@ with t3:
     )
     R.markdown(H(f"""
     <div class="panel"><h4>Tabel Proyeksi 10 Hari Bursa</h4>
-    <p class="note" style="font-size:.82rem;margin-bottom:10px">Hasil peramalan model AR(2)–sGARCH(1,1) Student-t pada data penuh.</p>
+    <p class="note" style="font-size:.82rem;margin-bottom:10px">Hasil peramalan model MA(5)–sGARCH(1,1) Student-t pada data penuh.</p>
     <table class="tbl">
     <tr><th>Horizon</th><th>Return (Series)</th><th>Volatilitas (Sigma)</th></tr>
     {fc_rows}
@@ -551,31 +566,23 @@ with t4:
         w = min(-np.log10(max(p, 1e-6)), 6) / 6 * 100
         rows += (
             f'<tr><td class="mono">{n_}</td><td class="mono">{f(est, 6)}</td><td class="mono">{f(p, 6)}</td>'
-            f'<td style="width:32%">{bar([(w, TEAL if sig else "#CBD5E1")])}</td>'
+            f'<td style="width:30%">{bar([(w, TEAL if sig else "#CBD5E1")])}</td>'
             f'<td><span class="badge b-{"teal" if sig else "mut"}">{stars(p)}</span></td></tr>'
         )
-    comp_rows = "".join(
-        f'<tr class="{"best" if best else ""}"><td>{m}</td><td class="mono">{f(aic, 6)}</td><td class="mono">{f(bic, 6)}</td>'
-        f'<td><span class="badge b-{"teal" if best else "mut"}">{ket}</span></td></tr>'
-        for m, aic, bic, ket, best in MODEL_COMP
-    )
     garch_order_rows = "".join(
         f'<tr class="{"best" if best else ""}"><td>{m}</td><td class="mono">{f(aic, 6)}</td>'
-        f'<td class="mono">{f(bic, 6)}</td><td class="mono">{f(hq, 6)}</td></tr>'
-        for m, aic, bic, hq, best in GARCH_ORDER_COMP
+        f'<td class="mono">{f(bic, 6)}</td><td class="mono">{f(sh, 6)}</td><td class="mono">{f(hq, 6)}</td></tr>'
+        for m, aic, bic, sh, hq, best in GARCH_ORDER_COMP
     )
     L.markdown(H(f"""
-    <div class="panel"><h4>Estimasi parameter AR(2)–sGARCH(1,1), Student-t</h4>
+    <div class="panel"><h4>Estimasi parameter MA(5)–sGARCH(1,1), Student-t (Optimal Parameters)</h4>
     <table class="tbl"><tr><th>Parameter</th><th>Estimasi</th><th>p-value</th><th>Kekuatan bukti (−log₁₀ p)</th><th>Sig.</th></tr>{rows}</table>
     <p class="note" style="font-size:.82rem;margin-top:12px">*** p&lt;0,01 · ** p&lt;0,05 · * p&lt;0,1 · ns tidak signifikan.
-    ω dan α₁ tidak signifikan secara individual; dinamika volatilitas ditopang β₁ (p &lt; 0,001), dengan
-    α₁ + β₁ = {f(PERSIST, 6)}. Ekor tebal terkonfirmasi oleh ν = {f(NU, 4)} (p = 0,000987).</p>
-    <h4 style="margin-top:20px">Perbandingan model final (per obs. / rugarch)</h4>
-    <table class="tbl"><tr><th>Model</th><th>AIC</th><th>BIC</th><th>Status</th></tr>{comp_rows}</table>
-    <p class="note" style="font-size:.8rem;margin-top:8px">Pada tahap model mean awal, <b>MA(5) / ARIMA(0,0,5)</b> unggul dengan <b>AIC total = −6.053,498</b> (<code>arima()</code>).
-    Namun ketika digabungkan dengan sGARCH(1,1) Student-t pada <code>rugarch</code> (AIC dibagi <i>N</i> = 1.160), <b>AR(2)–sGARCH(1,1)</b> menghasilkan AIC (−5,326301) &amp; BIC (−5,295790) lebih kecil sehingga dipilih untuk evaluasi dan peramalan.</p>
-    <h4 style="margin-top:20px">Pemilihan orde GARCH (mean order AR(2))</h4>
-    <table class="tbl"><tr><th>Orde GARCH</th><th>Akaike</th><th>Bayes (BIC)</th><th>Hannan-Quinn</th></tr>{garch_order_rows}</table></div>"""), unsafe_allow_html=True)
+    Pada model konsisten <b>MA(5)–sGARCH(1,1)</b>, parameter signifikan meliputi <b>ma1</b>, <b>ma2</b>, <b>α₁</b> (p = 0,044403), <b>β₁</b> (p &lt; 0,001), dan <b>shape (ν = {f(NU, 4)})</b> (p = 0,000002).
+    Persistensi volatilitas sangat tinggi: <b>α₁ + β₁ = {f(PERSIST, 6)}</b>.</p>
+    <h4 style="margin-top:20px">Pemilihan orde GARCH (mean order MA(5))</h4>
+    <table class="tbl"><tr><th>Orde GARCH</th><th>Akaike</th><th>Bayes (BIC)</th><th>Shibata</th><th>Hannan-Quinn</th></tr>{garch_order_rows}</table>
+    <p class="note" style="font-size:.8rem;margin-top:8px"><b>sGARCH(1,1)</b> terpilih karena mencatat nilai paling rendah (paling negatif) pada keempat kriteria informasi: Akaike (−5,324557), Bayes (−5,280970), Shibata (−5,324704), dan Hannan-Quinn (−5,308111).</p></div>"""), unsafe_allow_html=True)
 
     info = "".join(f'<tr class="{"best" if "AIC" in k else ""}"><td>{k}</td><td class="mono">{f(v, d)}</td></tr>' for k, v, d in INFO)
     dg = "".join(trow(n_, f"{s} · {df} · p = {f(p, 4)}", "Lolos", "teal") + bar([(min(p / 0.05, 1) * 100, TEAL)]) for n_, s, df, p in DIAG)
