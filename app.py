@@ -24,7 +24,7 @@ REQ = {
 # Palet warna cerah & kontras tinggi
 NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
 
-# ── Hasil model final (dari Output R: ArchGarch_TLKM_2.docx) ────────────────
+# ── Hasil model final (dari Output R: ArchGarch_TLKM.docx) ──────────────────
 NU, ALPHA, BETA = 5.117663, 0.039854, 0.951214
 PERSIST = ALPHA + BETA  # 0.991068
 PARAMS = [  # (nama, estimasi, p-value)
@@ -473,8 +473,9 @@ with t1:
     dengan GARCH berdistribusi Student-t.</p>
     {trow("Uji ADF", "Dickey-Fuller = −11,115 · lag 10 · p = 0,01", "Stasioner", "teal")}
     {trow("Shapiro-Wilk (residual MA(5))", "W = 0,97798 · p = 2,75e-12", "Tidak normal", "coral")}
+    {trow("Ljung-Box (residual MA(5))", "X² = 3,0024 · df 5 · p = 0,6996", "Lolos", "teal")}
     {trow("ARCH-LM lag 1–20", "seluruh p < 0,05 (0,00017 – 0,00383)", "Efek ARCH ada", "gold")}
-    {trow("Model mean awal (arima)", "MA(5) / ARIMA(0,0,5) · AIC total = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
+    {trow("Model mean awal (arima)", "MA(5) / ARIMA(0,0,5) · AIC total = −6.053,498", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
 
     # Q-Q Plot Normalitas (langsung dari residual model MA(5) data latih)
