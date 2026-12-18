@@ -499,15 +499,8 @@ with t1:
             "ketidaknormalan dan ekor tebal (fat tails), selaras dengan hasil uji Shapiro-Wilk (W = 0,97798; p = 2,75e-12)."
         )
     else:
-        st.markdown("#### Q-Q Plot Return Harian (Uji Normalitas)")
-        st.plotly_chart(
-            make_qq_fig(view["Return"], y_label="Kuantil sampel (Return)"),
-            use_container_width=True,
-            config={"displaylogo": False},
-        )
-        st.caption(
-            "File `tlkm_ma5_resid.csv` belum ditemukan di repository, sehingga sementara menampilkan Q-Q plot return harian."
-        )
+        st.markdown("#### Q-Q Plot Residual MA(5) (Uji Normalitas)")
+        st.warning("File `tlkm_ma5_resid.csv` (dengan kolom `Residual`) belum ditemukan di repository GitHub.")
 
 # ── Tab 2 ───────────────────────────────────────────────────────────────────
 with t2:
