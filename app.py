@@ -21,8 +21,9 @@ REQ = {
     "roll": {"Date", "Actual_Return", "Pred_Return", "Actual_Vol_Proxy", "Pred_Sigma"},
     "fc": {"Horizon", "Forecast_Return", "Forecast_Sigma"},
 }
-# Palet warna cerah & kontras tinggi
-NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
+# Palet "Senja": ungu, mint, rose, amber
+NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#2E1065", "#7C3AED", "#0D9488", "#F43F5E", "#F59E0B", "#7C6F9B"
+FONT = "DM Sans"
 
 # ── Hasil model final (dari Output R: Revisi-ArchGarch_TLKM.docx) ───────────
 OMEGA, ALPHA, BETA, NU = 0.000003, 0.037616, 0.954539, 5.232153
@@ -148,12 +149,12 @@ def style(fig, h=480):
         margin=dict(l=16, r=16, t=42, b=20),
         hovermode="x unified",
         separators=",.",
-        font=dict(family="Inter", color="#1E293B"),
-        legend=dict(orientation="h", y=1.08, x=0, font=dict(color="#1E293B")),
-        hoverlabel=dict(font_family="JetBrains Mono", bgcolor="#0F172A", font_color="#F8FAFC"),
+        font=dict(family=FONT, color=NAVY),
+        legend=dict(orientation="h", y=1.08, x=0, font=dict(color=NAVY)),
+        hoverlabel=dict(font_family="JetBrains Mono", bgcolor=NAVY, font_color="#FAF5FF"),
     )
-    fig.update_xaxes(gridcolor="#E2E8F0", zeroline=False, tickfont=dict(color="#334155"))
-    fig.update_yaxes(gridcolor="#E2E8F0", zeroline=False, tickfont=dict(color="#334155"))
+    fig.update_xaxes(gridcolor="#F0E8FC", zeroline=False, tickfont=dict(color="#4C3B7A"))
+    fig.update_yaxes(gridcolor="#F0E8FC", zeroline=False, tickfont=dict(color="#4C3B7A"))
     return fig
 
 
@@ -197,104 +198,129 @@ def make_qq_fig(residuals):
     fig.update_layout(
         hovermode="closest",
         margin=dict(l=48, r=24, t=40, b=44),
-        legend=dict(orientation="h", y=1.08, x=0, font=dict(color="#1E293B")),
+        legend=dict(orientation="h", y=1.08, x=0, font=dict(color=NAVY)),
     )
     return fig
 
 
-# ── CSS (Tema Terang / Cerah + Kartu KPI Bersih & Sejajar) ──────────────────
+# ── CSS (Tema "Senja": bentuk organik, gradien, ungu–pink–mint) ─────────────
 st.markdown(H("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap');
 :root{
-  --line:#E2E8F0;
-  --mut:#475569;
-  --txt:#0F172A;
-  --bg:#F4F7FB;
+  --ink:#2E1065; --mut:#6B5B95; --line:#EADFFB;
+  --violet:#7C3AED; --pink:#EC4899; --mint:#14B8A6; --sun:#F59E0B; --sky:#38BDF8;
   --card:#FFFFFF;
-  --accent:#2563EB;
 }
-.stApp{background:var(--bg)!important;color:var(--txt)!important;font-family:'Inter',sans-serif}
+.stApp{
+  background:
+    radial-gradient(900px 500px at 105% -5%, #FBCFE8 0%, transparent 60%),
+    radial-gradient(800px 500px at -10% 25%, #C7D2FE 0%, transparent 55%),
+    radial-gradient(700px 500px at 60% 110%, #99F6E4 0%, transparent 55%),
+    #FAF5FF !important;
+  color:var(--ink)!important; font-family:'DM Sans',sans-serif;
+}
 #MainMenu,footer,[data-testid="stDecoration"],[data-testid="stToolbarActions"]{display:none!important}
 header[data-testid="stHeader"]{background:transparent!important}
-.block-container{padding-top:1.8rem;max-width:1380px}
+.block-container{padding-top:1.6rem;max-width:1380px}
 
-/* Sidebar cerah & kontras jelas */
-[data-testid="stSidebar"]{background:#FFFFFF!important;border-right:1px solid var(--line)}
-[data-testid="stSidebar"] *{color:#0F172A!important}
-[data-testid="stSidebar"] .stCaption,[data-testid="stSidebar"] small{color:#475569!important}
+/* Sidebar */
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#EDE9FE 0%,#FCE7F3 100%)!important;border-right:none;border-radius:0 32px 32px 0}
+[data-testid="stSidebar"] *{color:var(--ink)!important}
+[data-testid="stSidebar"] .stCaption,[data-testid="stSidebar"] small{color:var(--mut)!important}
 
-h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01em;color:#0F172A!important}
+h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif!important;letter-spacing:-.015em;color:var(--ink)!important}
 .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
 
-/* Panel & KPI Grid */
+/* Hero: banner gradien dengan blob */
+.hero{
+  position:relative; overflow:hidden; padding:30px 36px 22px; margin-bottom:1.3rem;
+  background:linear-gradient(120deg,#4C1D95 0%,#7C3AED 45%,#EC4899 100%);
+  border-radius:44px 44px 44px 10px;
+  box-shadow:0 22px 40px -20px rgba(124,58,237,.55);
+}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{width:260px;height:260px;right:-60px;top:-90px;background:rgba(251,191,36,.35)}
+.hero::after{width:170px;height:170px;right:150px;bottom:-95px;background:rgba(20,184,166,.40)}
+.hero h1{font-size:2.15rem;font-weight:800;margin:0;line-height:1.2;color:#fff!important;position:relative;max-width:30ch}
+.hero p{color:#F5EBFF;max-width:70ch;margin:.55rem 0 1rem;line-height:1.55;font-size:.95rem;position:relative}
+.meta{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.meta span{font-size:.76rem;font-weight:500;color:#fff;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
+
+/* Panel: sudut asimetris, bayangan berwarna */
 .panel{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:16px 18px;
-  box-shadow:0 2px 8px rgba(15,23,42,.04);
-  box-sizing:border-box;
-  height:100%;
-  overflow-x:auto;
+  background:var(--card); border-radius:30px 30px 30px 8px; padding:20px 22px;
+  box-shadow:0 14px 34px -18px rgba(124,58,237,.35); box-sizing:border-box;
+  height:100%; overflow-x:auto; position:relative;
 }
-.kpi{
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  min-height:152px;
-}
-.kpi.blue{border-top:4px solid #2563EB}
-.kpi.teal{border-top:4px solid #0D9488}
-.kpi.amber{border-top:4px solid #D97706}
-.kpi.coral{border-top:4px solid #E11D48}
-.kpi .lbl{color:#475569;font-size:.83rem;font-weight:600;margin-bottom:8px}
-.kpi .val{font-family:'JetBrains Mono',monospace;font-size:1.52rem;font-weight:700;color:#0F172A;white-space:nowrap;line-height:1.25;margin-bottom:10px}
-.kpi .sub{color:#334155;font-size:.8rem;line-height:1.45}
-.kpi-note{color:#64748B;font-size:.76rem;margin-top:4px;line-height:1.4}
+.panel h4{margin:0 0 .55rem;font-size:1.05rem}
 
-.hero h1{font-size:2.05rem;font-weight:700;margin:0;line-height:1.22;color:#0F172A}
-.hero p{color:#334155;max-width:74ch;margin:.45rem 0 .9rem;line-height:1.55;font-size:.96rem}
-.meta{display:flex;flex-wrap:wrap;gap:0;margin-bottom:1.25rem}
-.meta span{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#334155;padding:0 12px;border-left:1px solid #CBD5E1}
-.meta span:first-child{padding-left:0;border-left:none}
+/* KPI: kartu gradien, tiap kartu punya sudut tajam berbeda */
+.kpi{display:flex;flex-direction:column;justify-content:space-between;min-height:158px;overflow:hidden;color:#fff;border:none}
+.kpi::after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-38px;top:-42px;background:rgba(255,255,255,.16)}
+.kpi::before{content:"";position:absolute;width:70px;height:70px;border-radius:50%;right:46px;bottom:-30px;background:rgba(255,255,255,.10)}
+.kpi.blue {background:linear-gradient(135deg,#4338CA,#7C3AED);border-radius:38px 38px 38px 8px}
+.kpi.teal {background:linear-gradient(135deg,#0F766E,#0D9488);border-radius:8px 38px 38px 38px}
+.kpi.amber{background:linear-gradient(135deg,#B45309,#EA580C);border-radius:38px 8px 38px 38px}
+.kpi.coral{background:linear-gradient(135deg,#BE185D,#E11D48);border-radius:38px 38px 8px 38px}
+.kpi .lbl{color:rgba(255,255,255,.85);font-size:.82rem;font-weight:700;margin-bottom:8px;position:relative}
+.kpi .val{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:#fff;white-space:nowrap;line-height:1.25;margin-bottom:10px;position:relative}
+.kpi .sub{color:#fff;font-size:.8rem;line-height:1.45;position:relative}
+.kpi-note{color:rgba(255,255,255,.8);font-size:.75rem;margin-top:4px;line-height:1.4;position:relative}
 
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.71rem;font-weight:600;font-family:'JetBrains Mono',monospace;white-space:nowrap}
-.b-gold{color:#92400E;background:#FEF3C7;border:1px solid #F59E0B}
-.b-teal{color:#0F766E;background:#CCFBF1;border:1px solid #14B8A6}
-.b-coral{color:#9F1239;background:#FFE4E6;border:1px solid #F43F5E}
-.b-blue{color:#1D4ED8;background:#DBEAFE;border:1px solid #60A5FA}
-.b-mut{color:#475569;background:#F1F5F9;border:1px solid #CBD5E1}
+/* Badge */
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.71rem;font-weight:700;white-space:nowrap}
+.b-gold{color:#92400E;background:#FEF3C7}
+.b-teal{color:#0F766E;background:#CCFBF1}
+.b-coral{color:#9F1239;background:#FFE4E6}
+.b-blue{color:#5B21B6;background:#EDE9FE}
+.b-mut{color:#6B5B95;background:#F3EEFB}
 
-.bar{height:7px;border-radius:4px;background:#E2E8F0;overflow:hidden;display:flex;margin:4px 0}
-.bar i{display:block;height:100%}
+/* Bar */
+.bar{height:9px;border-radius:999px;background:#F3EEFB;overflow:hidden;display:flex;margin:4px 0}
+.bar i{display:block;height:100%;border-radius:999px}
 
-/* Baris Temuan & Diagnostik rapi & padat */
-.trow{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-bottom:1px solid var(--line)}
+/* Temuan */
+.trow{display:flex;flex-direction:column;gap:3px;padding:9px 0;border-bottom:2px dotted var(--line)}
 .trow:last-child{border-bottom:none}
 .trow-head{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
-.tt{font-weight:600;font-size:.87rem;color:#0F172A}
-.td{color:#475569;font-size:.77rem;line-height:1.4}
+.tt{font-weight:700;font-size:.87rem}
+.td{color:var(--mut);font-size:.77rem;line-height:1.4}
 
-/* Grid statistik 2x2 supaya tidak terpotong */
-.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 6px}
-.stat-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px}
-.stat-box .sl{font-size:.71rem;color:#64748B;font-weight:600}
-.stat-box .sv{font-family:'JetBrains Mono',monospace;font-size:.93rem;color:#0F172A;font-weight:700;margin-top:1px}
+/* Statistik: 4 kotak pastel dengan bentuk berbeda */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 8px}
+.stat-box{border-radius:22px 22px 22px 6px;padding:10px 14px}
+.stat-box:nth-child(1){background:#EDE9FE;border-radius:22px 22px 6px 22px}
+.stat-box:nth-child(2){background:#CCFBF1;border-radius:22px 22px 22px 6px}
+.stat-box:nth-child(3){background:#FEF3C7;border-radius:6px 22px 22px 22px}
+.stat-box:nth-child(4){background:#FFE4E6;border-radius:22px 6px 22px 22px}
+.stat-box .sl{font-size:.71rem;color:var(--mut);font-weight:700}
+.stat-box .sv{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:700;margin-top:1px}
 
-.note{color:#334155;font-size:.85rem;line-height:1.55;margin-bottom:8px}
-.panel h4{margin:0 0 .5rem;font-size:1.01rem;color:#0F172A}
-.tbl{width:100%;border-collapse:collapse}
-.tbl th{text-align:left;color:#475569;font-weight:600;font-size:.78rem;padding:8px 6px;border-bottom:2px solid #E2E8F0;background:#F8FAFC}
-.tbl td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:.86rem;color:#0F172A}
-.tbl tr.best td{background:#EFF6FF}
+.note{color:#4C3B7A;font-size:.86rem;line-height:1.55;margin-bottom:8px}
 
-/* Tabs kontras tinggi */
-.stTabs [data-baseweb="tab-list"]{gap:10px;border-bottom:1px solid #CBD5E1}
-.stTabs [data-baseweb="tab"], .stTabs [data-baseweb="tab"] p{font-family:'Space Grotesk',sans-serif;color:#475569!important;background:transparent;font-weight:600}
-.stTabs [aria-selected="true"], .stTabs [aria-selected="true"] p{color:#1D4ED8!important;font-weight:700}
-.stTabs [data-baseweb="tab-highlight"]{background:#2563EB!important}
-[data-testid="stAlert"] p{color:#0F172A!important}
+/* Tabel */
+.tbl{width:100%;border-collapse:separate;border-spacing:0}
+.tbl th{text-align:left;color:var(--mut);font-weight:700;font-size:.77rem;padding:9px 8px;background:#F5F0FF}
+.tbl th:first-child{border-radius:14px 0 0 14px}
+.tbl th:last-child{border-radius:0 14px 14px 0}
+.tbl td{padding:9px 8px;border-bottom:2px dotted var(--line);font-size:.86rem}
+.tbl tr.best td{background:linear-gradient(90deg,#EDE9FE,#FCE7F3)}
+.tbl tr.best td:first-child{border-radius:14px 0 0 14px}
+.tbl tr.best td:last-child{border-radius:0 14px 14px 0}
+
+/* Tab berbentuk pil */
+.stTabs [data-baseweb="tab-list"]{gap:8px;border-bottom:none;padding:6px;background:rgba(255,255,255,.7);border-radius:999px;width:fit-content}
+.stTabs [data-baseweb="tab-border"],.stTabs [data-baseweb="tab-highlight"]{display:none!important}
+.stTabs [data-baseweb="tab"]{border-radius:999px;padding:6px 18px;background:transparent}
+.stTabs [data-baseweb="tab"] p{font-family:'Bricolage Grotesque',sans-serif;color:var(--mut)!important;font-weight:700}
+.stTabs [aria-selected="true"]{background:linear-gradient(120deg,#7C3AED,#EC4899)!important}
+.stTabs [aria-selected="true"] p{color:#fff!important}
+
+/* Grafik Plotly dibungkus kartu organik */
+[data-testid="stPlotlyChart"]{background:#fff;border-radius:34px 34px 34px 8px;padding:12px 10px 4px;box-shadow:0 14px 34px -18px rgba(124,58,237,.35)}
+[data-testid="stAlert"] p{color:var(--ink)!important}
+[data-testid="stExpander"]{border:none!important;background:#fff;border-radius:24px 24px 24px 8px;box-shadow:0 14px 34px -18px rgba(124,58,237,.3)}
 </style>
 """), unsafe_allow_html=True)
 
@@ -507,7 +533,7 @@ with t2:
     tr = hist.loc[hist.Split == "Train", "Return"]
     const = tr.std() if roll.Pred_Sigma.median() > 0.005 else tr.var()
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=roll.Date, y=roll.Actual_Vol_Proxy, name="Proksi volatilitas aktual", line=dict(color="#94A3B8", width=1.1), hovertemplate="%{y:.6f}"))
+    fig.add_trace(go.Scatter(x=roll.Date, y=roll.Actual_Vol_Proxy, name="Proksi volatilitas aktual", line=dict(color="#B8A9D9", width=1.1), hovertemplate="%{y:.6f}"))
     fig.add_trace(go.Scatter(x=roll.Date, y=roll.Pred_Sigma, name="Prediksi σ model", line=dict(color=BLUE, width=2.2), hovertemplate="%{y:.6f}"))
     fig.add_trace(go.Scatter(x=[roll.Date.min(), roll.Date.max()], y=[const, const], name="Variansi konstan", line=dict(color=AMBER, width=1.6, dash="dash"), hovertemplate="%{y:.6f}"))
     st.plotly_chart(style(fig, 430), use_container_width=True, config={"displaylogo": False})
@@ -568,7 +594,7 @@ with t4:
         w = min(-np.log10(max(p, 1e-6)), 6) / 6 * 100
         rows += (
             f'<tr><td class="mono">{n_}</td><td class="mono">{f(est, 6)}</td><td class="mono">{f(p, 6)}</td>'
-            f'<td style="width:30%">{bar([(w, TEAL if sig else "#CBD5E1")])}</td>'
+            f'<td style="width:30%">{bar([(w, TEAL if sig else "#D9CDF0")])}</td>'
             f'<td><span class="badge b-{"teal" if sig else "mut"}">{stars(p)}</span></td></tr>'
         )
     garch_order_rows = "".join(
