@@ -14,11 +14,13 @@ FILES = {
     "hist": "tlkm_historical.csv",
     "roll": "tlkm_rolling_eval.csv",
     "fc": "tlkm_forecast_10d.csv",
+    "ma5_resid": "tlkm_ma5_resid.csv",
 }
 REQ = {
     "hist": {"Date", "Close", "Return", "Split"},
     "roll": {"Date", "Actual_Return", "Pred_Return", "Actual_Vol_Proxy", "Pred_Sigma"},
     "fc": {"Horizon", "Forecast_Return", "Forecast_Sigma"},
+    "ma5_resid": {"Residual"},
 }
 # Palet warna cerah & kontras tinggi
 NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
@@ -152,9 +154,9 @@ def style(fig, h=480):
     return fig
 
 
-def make_qq_fig(returns):
-    """Q-Q plot return harian terhadap distribusi Normal (full width & rapi)."""
-    r = np.asarray(returns, dtype=float)
+def make_qq_fig(values, y_label="Kuantil sampel (Residual MA(5))"):
+    """Q-Q plot terhadap distribusi Normal (full width & rapi)."""
+    r = np.asarray(values, dtype=float)
     r = r[~np.isnan(r)]
     (osm, osr), (slope, intercept, _) = stats.probplot(r, dist="norm")
     x_line = np.array([osm.min(), osm.max()])
@@ -178,7 +180,7 @@ def make_qq_fig(returns):
         hoverinfo="skip",
     ))
     fig.update_xaxes(title_text="Kuantil teoretis (Normal)", range=[osm.min() - 0.15, osm.max() + 0.15])
-    fig.update_yaxes(title_text="Kuantil sampel (Return)")
+    fig.update_yaxes(title_text=y_label)
     fig = style(fig, 380)
     fig.update_layout(
         hovermode="closest",
@@ -370,11 +372,24 @@ def load_local_data():
     fc_df["Horizon"] = fc_df["Horizon"].astype(str).str.extract(r"(\d+)")[0].astype(int)
     out["fc"] = fc_df.sort_values("Horizon").reset_index(drop=True)
 
+    # Load residual MA(5) dari R untuk Q-Q Plot
+    ma5_df = None
+    for fld in folders:
+        p = fld / FILES["ma5_resid"]
+        if p.exists():
+            d = pd.read_csv(p)
+            if REQ["ma5_resid"] <= set(d.columns):
+                ma5_df, src["ma5_resid"] = d["Residual"].dropna().reset_index(drop=True), "CSV GitHub (R)"
+                break
+    out["ma5_resid"] = ma5_df
+    if ma5_df is None:
+        src["ma5_resid"] = "Belum tersedia (fallback Return)"
+
     return out, src
 
 
 data, src = load_local_data()
-hist, roll, fc = data["hist"], data["roll"], data["fc"]
+hist, roll, fc, ma5_resid = data["hist"], data["roll"], data["fc"], data["ma5_resid"]
 s1, s10 = fc.Forecast_Sigma.iloc[0], fc.Forecast_Sigma.iloc[-1]
 half_life = np.log(0.5) / np.log(PERSIST)
 
@@ -383,12 +398,15 @@ with st.sidebar:
     st.markdown("### Volatilitas Saham Telkom Indonesia")
     st.caption("Sumber data terhubung dari repository GitHub")
     st.caption(
-        " · ".join(f"{n}: {src[k]}" for k, n in (("hist", "Historis"), ("roll", "Evaluasi"), ("fc", "Proyeksi")))
+        " · ".join(
+            f"{n}: {src[k]}"
+            for k, n in (("hist", "Historis"), ("roll", "Evaluasi"), ("fc", "Proyeksi"), ("ma5_resid", "Residual MA(5)"))
+        )
     )
     st.divider()
     opt = st.radio("Rentang data", ["Semua", "Train 80%", "Test 20%"])
 
-# ── Hero + KPI (Bersih tanpa badge kapsul & bar dekoratif) ──────────────────
+# ── Hero + KPI ──────────────────────────────────────────────────────────────
 st.markdown(H("""
 <div class="hero"><h1>Analisis & Proyeksi Volatilitas Saham PT Telkom Indonesia Tbk</h1>
 <p>Pemodelan return dan risiko harian PT Telkom Indonesia (Persero) Tbk menggunakan metode ARMA–ARCH/GARCH:
@@ -467,11 +485,29 @@ with t1:
     {trow("Model mean awal (arima)", "MA(5) / ARIMA(0,0,5) · AIC total = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
 
-    # Q-Q Plot Normalitas (rapi full width)
+    # Q-Q Plot Normalitas (sinkron dengan Residual MA(5) dari R)
     st.write("")
-    st.markdown("#### Q-Q Plot Return Harian (Uji Normalitas)")
-    st.plotly_chart(make_qq_fig(view["Return"]), use_container_width=True, config={"displaylogo": False})
-    st.caption("Penyimpangan titik di kedua ujung Q-Q plot dari garis merah mengonfirmasi ekor tebal (fat tails), mendasari pemilihan distribusi Student-t.")
+    if ma5_resid is not None:
+        st.markdown("#### Q-Q Plot Residual MA(5) (Uji Normalitas)")
+        st.plotly_chart(
+            make_qq_fig(ma5_resid, y_label="Kuantil sampel (Residual MA(5))"),
+            use_container_width=True,
+            config={"displaylogo": False},
+        )
+        st.caption(
+            "Penyimpangan titik di kedua ujung Q-Q plot residual MA(5) dari garis merah mengonfirmasi "
+            "ketidaknormalan dan ekor tebal (fat tails), selaras dengan hasil uji Shapiro-Wilk (W = 0,97798; p = 2,75e-12)."
+        )
+    else:
+        st.markdown("#### Q-Q Plot Return Harian (Uji Normalitas)")
+        st.plotly_chart(
+            make_qq_fig(view["Return"], y_label="Kuantil sampel (Return)"),
+            use_container_width=True,
+            config={"displaylogo": False},
+        )
+        st.caption(
+            "File `tlkm_ma5_resid.csv` belum ditemukan di repository, sehingga sementara menampilkan Q-Q plot return harian."
+        )
 
 # ── Tab 2 ───────────────────────────────────────────────────────────────────
 with t2:
