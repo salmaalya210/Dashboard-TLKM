@@ -484,7 +484,7 @@ with t1:
     view = hist if opt == "Semua" else hist[hist.Split == opt.split()[0]]
     ext = view[view.Return.abs() > 3 * sd]
     fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, row_heights=[0.5, 0.5], vertical_spacing=0.09,
+        rows=2, cols=1, shared_xaxes=True, row_heights=[0.5, 0.5], vertical_spacing=0.14,
         subplot_titles=("Harga penutupan (Rp)", "Return harian"),
     )
     fig.add_trace(go.Scatter(x=view.Date, y=view.Close, name="Close", line=dict(color=BLUE, width=1.6), hovertemplate="%{y:,.0f}"), 1, 1)
@@ -496,7 +496,11 @@ with t1:
             label = dict(annotation_text="Data uji", annotation_position="top left", annotation_font_color=AMBER) if rw == 1 else {}
             fig.add_vrect(x0=test.Date.min(), x1=test.Date.max(), fillcolor=AMBER, opacity=0.10, line_width=0, row=rw, col=1, **label)
     fig.update_yaxes(tickformat=".0%", row=2, col=1)
-    st.plotly_chart(style(fig, 560), use_container_width=True, config={"displaylogo": False})
+    style(fig, 580).update_layout(
+        margin=dict(l=16, r=16, t=78, b=24),
+        legend=dict(orientation="h", y=1.13, yanchor="bottom", x=0, font=dict(color=NAVY)),
+    )
+    st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False})
     st.write("")
     A, B = st.columns(2, gap="medium")
 
@@ -564,12 +568,37 @@ with t2:
 with t3:
     L, R = st.columns([1.6, 1])
     xl = [f"T+{h}" for h in fc.Horizon]
-    fs = go.Figure(go.Scatter(x=xl, y=fc.Forecast_Sigma, mode="lines+markers", line=dict(color=TEAL, width=2.5), marker=dict(size=7), hovertemplate="σ: %{y:.5f}<extra></extra>"))
+
+    fs = go.Figure(go.Scatter(
+        x=xl, y=fc.Forecast_Sigma,
+        name="σ proyeksi",
+        mode="lines+markers",
+        line=dict(color=TEAL, width=2.5),
+        marker=dict(size=7),
+        hovertemplate="σ: %{y:.5f}<extra></extra>",
+    ))
     fs.update_yaxes(tickformat=".4f")
-    fr = go.Figure(go.Bar(x=xl, y=fc.Forecast_Return, marker_color=[BLUE if v >= 0 else CORAL for v in fc.Forecast_Return], hovertemplate="Return: %{y:.7f}<extra></extra>"))
+    style(fs, 315).update_layout(
+        title=dict(text="Proyeksi volatilitas (σ)", x=0.01, y=0.96, font=dict(size=15)),
+        showlegend=True,
+        legend=dict(orientation="h", y=1.06, yanchor="bottom", x=0.01, font=dict(color=NAVY)),
+        margin=dict(l=16, r=16, t=68, b=24),
+    )
+
+    pos_y = [v if v >= 0 else None for v in fc.Forecast_Return]
+    neg_y = [v if v < 0 else None for v in fc.Forecast_Return]
+    fr = go.Figure()
+    fr.add_trace(go.Bar(x=xl, y=pos_y, name="Return proyeksi (+)", marker_color=BLUE, hovertemplate="Return: %{y:.7f}<extra></extra>"))
+    fr.add_trace(go.Bar(x=xl, y=neg_y, name="Return proyeksi (−)", marker_color=CORAL, hovertemplate="Return: %{y:.7f}<extra></extra>"))
     fr.update_yaxes(tickformat=".4f")
-    for fg, ttl in ((fs, "Proyeksi volatilitas (σ)"), (fr, "Proyeksi return")):
-        style(fg, 300).update_layout(title=dict(text=ttl, x=0.01, y=0.95, font=dict(size=15)), showlegend=False, margin=dict(l=16, r=16, t=56, b=24))
+    style(fr, 315).update_layout(
+        title=dict(text="Proyeksi return", x=0.01, y=0.96, font=dict(size=15)),
+        barmode="overlay",
+        showlegend=True,
+        legend=dict(orientation="h", y=1.06, yanchor="bottom", x=0.01, font=dict(color=NAVY)),
+        margin=dict(l=16, r=16, t=68, b=24),
+    )
+
     L.plotly_chart(fs, use_container_width=True, config={"displaylogo": False})
     L.plotly_chart(fr, use_container_width=True, config={"displaylogo": False})
 
