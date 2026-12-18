@@ -213,11 +213,7 @@ st.markdown(H("""
   --card:#FFFFFF;
 }
 .stApp{
-  background:
-    radial-gradient(900px 500px at 105% -5%, #FBCFE8 0%, transparent 60%),
-    radial-gradient(800px 500px at -10% 25%, #C7D2FE 0%, transparent 55%),
-    radial-gradient(700px 500px at 60% 110%, #99F6E4 0%, transparent 55%),
-    #FAF5FF !important;
+  background:linear-gradient(160deg,#F5F3FF 0%,#FAF5FF 50%,#FDF2F8 100%) !important;
   color:var(--ink)!important; font-family:'DM Sans',sans-serif;
 }
 #MainMenu,footer,[data-testid="stDecoration"],[data-testid="stToolbarActions"]{display:none!important}
@@ -235,13 +231,13 @@ h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif!important;letter-spacin
 /* Hero: banner gradien dengan blob */
 .hero{
   position:relative; overflow:hidden; padding:30px 36px 22px; margin-bottom:1.3rem;
-  background:linear-gradient(120deg,#4C1D95 0%,#7C3AED 45%,#EC4899 100%);
+  background:linear-gradient(120deg,#5B21B6 0%,#7C3AED 55%,#C026D3 100%);
   border-radius:44px 44px 44px 10px;
   box-shadow:0 22px 40px -20px rgba(124,58,237,.55);
 }
 .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-.hero::before{width:260px;height:260px;right:-60px;top:-90px;background:rgba(251,191,36,.35)}
-.hero::after{width:170px;height:170px;right:150px;bottom:-95px;background:rgba(20,184,166,.40)}
+.hero::before{width:260px;height:260px;right:-60px;top:-90px;background:rgba(255,255,255,.14)}
+.hero::after{width:170px;height:170px;right:150px;bottom:-95px;background:rgba(255,255,255,.10)}
 .hero h1{font-size:2.15rem;font-weight:800;margin:0;line-height:1.2;color:#fff!important;position:relative;max-width:30ch}
 .hero p{color:#F5EBFF;max-width:70ch;margin:.55rem 0 1rem;line-height:1.55;font-size:.95rem;position:relative}
 .meta{display:flex;flex-wrap:wrap;gap:8px;position:relative}
@@ -256,17 +252,17 @@ h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif!important;letter-spacin
 .panel h4{margin:0 0 .55rem;font-size:1.05rem}
 
 /* KPI: kartu gradien, tiap kartu punya sudut tajam berbeda */
-.kpi{display:flex;flex-direction:column;justify-content:space-between;min-height:158px;overflow:hidden;color:#fff;border:none}
+.kpi{display:flex;flex-direction:column;justify-content:space-between;height:184px;min-height:184px;max-height:184px;padding:18px 22px;overflow:hidden;color:#fff;border:none}
 .kpi::after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-38px;top:-42px;background:rgba(255,255,255,.16)}
 .kpi::before{content:"";position:absolute;width:70px;height:70px;border-radius:50%;right:46px;bottom:-30px;background:rgba(255,255,255,.10)}
-.kpi.blue {background:linear-gradient(135deg,#4338CA,#7C3AED);border-radius:38px 38px 38px 8px}
+.kpi.blue {background:linear-gradient(135deg,#6D28D9,#8B5CF6);border-radius:38px 38px 38px 8px}
 .kpi.teal {background:linear-gradient(135deg,#0F766E,#0D9488);border-radius:8px 38px 38px 38px}
-.kpi.amber{background:linear-gradient(135deg,#B45309,#EA580C);border-radius:38px 8px 38px 38px}
-.kpi.coral{background:linear-gradient(135deg,#BE185D,#E11D48);border-radius:38px 38px 8px 38px}
+.kpi.amber{background:linear-gradient(135deg,#1D4ED8,#3B82F6);border-radius:38px 8px 38px 38px}
+.kpi.coral{background:linear-gradient(135deg,#A21CAF,#D946EF);border-radius:38px 38px 8px 38px}
 .kpi .lbl{color:rgba(255,255,255,.85);font-size:.82rem;font-weight:700;margin-bottom:8px;position:relative}
-.kpi .val{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:#fff;white-space:nowrap;line-height:1.25;margin-bottom:10px;position:relative}
-.kpi .sub{color:#fff;font-size:.8rem;line-height:1.45;position:relative}
-.kpi-note{color:rgba(255,255,255,.8);font-size:.75rem;margin-top:4px;line-height:1.4;position:relative}
+.kpi .val{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;color:#fff;white-space:nowrap;line-height:1.25;margin-bottom:8px;position:relative}
+.kpi .sub{color:#fff;font-size:.78rem;line-height:1.4;position:relative}
+.kpi-note{color:rgba(255,255,255,.82);font-size:.73rem;margin-top:3px;line-height:1.35;position:relative}
 
 /* Badge */
 .badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.71rem;font-weight:700;white-space:nowrap}
@@ -561,14 +557,14 @@ with t2:
 with t3:
     L, R = st.columns([1.6, 1])
     xl = [f"T+{h}" for h in fc.Horizon]
-    fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, row_heights=[0.6, 0.4], vertical_spacing=0.1,
-        subplot_titles=("Proyeksi volatilitas (σ)", "Proyeksi return (Series)"),
-    )
-    fig.add_trace(go.Scatter(x=xl, y=fc.Forecast_Sigma, name="σ proyeksi", mode="lines+markers", line=dict(color=TEAL, width=2.5), hovertemplate="%{y:.5f}"), 1, 1)
-    fig.add_trace(go.Bar(x=xl, y=fc.Forecast_Return, name="Return proyeksi", marker_color=BLUE, hovertemplate="%{y:.7f}"), 2, 1)
-    fig.update_yaxes(tickformat=".4f", row=1, col=1)
-    L.plotly_chart(style(fig, 490), use_container_width=True, config={"displaylogo": False})
+    fs = go.Figure(go.Scatter(x=xl, y=fc.Forecast_Sigma, mode="lines+markers", line=dict(color=TEAL, width=2.5), marker=dict(size=7), hovertemplate="σ: %{y:.5f}<extra></extra>"))
+    fs.update_yaxes(tickformat=".4f")
+    fr = go.Figure(go.Bar(x=xl, y=fc.Forecast_Return, marker_color=[BLUE if v >= 0 else CORAL for v in fc.Forecast_Return], hovertemplate="Return: %{y:.7f}<extra></extra>"))
+    fr.update_yaxes(tickformat=".4f")
+    for fg, ttl in ((fs, "Proyeksi volatilitas (σ)"), (fr, "Proyeksi return")):
+        style(fg, 300).update_layout(title=dict(text=ttl, x=0.01, y=0.95, font=dict(size=15)), showlegend=False, margin=dict(l=16, r=16, t=56, b=24))
+    L.plotly_chart(fs, use_container_width=True, config={"displaylogo": False})
+    L.plotly_chart(fr, use_container_width=True, config={"displaylogo": False})
 
     fc_rows = "".join(
         f'<tr class="{"best" if int(row.Horizon) == 1 else ""}">'
