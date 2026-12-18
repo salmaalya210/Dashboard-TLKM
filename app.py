@@ -145,11 +145,11 @@ def style(fig, h=480):
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         height=h,
-        margin=dict(l=16, r=16, t=36, b=16),
+        margin=dict(l=16, r=16, t=42, b=20),
         hovermode="x unified",
         separators=",.",
         font=dict(family="Inter", color="#1E293B"),
-        legend=dict(orientation="h", y=1.11, x=0, font=dict(color="#1E293B")),
+        legend=dict(orientation="h", y=1.08, x=0, font=dict(color="#1E293B")),
         hoverlabel=dict(font_family="JetBrains Mono", bgcolor="#0F172A", font_color="#F8FAFC"),
     )
     fig.update_xaxes(gridcolor="#E2E8F0", zeroline=False, tickfont=dict(color="#334155"))
@@ -202,7 +202,7 @@ def make_qq_fig(residuals):
     return fig
 
 
-# ── CSS (Tema Terang / Cerah + Kartu KPI Bersih & Proporsional) ─────────────
+# ── CSS (Tema Terang / Cerah + Kartu KPI Bersih & Sejajar) ──────────────────
 st.markdown(H("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -232,7 +232,7 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
   background:var(--card);
   border:1px solid var(--line);
   border-radius:14px;
-  padding:18px 20px;
+  padding:16px 18px;
   box-shadow:0 2px 8px rgba(15,23,42,.04);
   box-sizing:border-box;
   height:100%;
@@ -259,7 +259,7 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
 .meta span{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#334155;padding:0 12px;border-left:1px solid #CBD5E1}
 .meta span:first-child{padding-left:0;border-left:none}
 
-.badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.72rem;font-weight:600;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.71rem;font-weight:600;font-family:'JetBrains Mono',monospace;white-space:nowrap}
 .b-gold{color:#92400E;background:#FEF3C7;border:1px solid #F59E0B}
 .b-teal{color:#0F766E;background:#CCFBF1;border:1px solid #14B8A6}
 .b-coral{color:#9F1239;background:#FFE4E6;border:1px solid #F43F5E}
@@ -269,20 +269,21 @@ h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.01
 .bar{height:7px;border-radius:4px;background:#E2E8F0;overflow:hidden;display:flex;margin:4px 0}
 .bar i{display:block;height:100%}
 
-/* Baris Temuan & Diagnostik rapi */
-.trow{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}
+/* Baris Temuan & Diagnostik rapi & padat */
+.trow{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-bottom:1px solid var(--line)}
 .trow:last-child{border-bottom:none}
 .trow-head{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
-.tt{font-weight:600;font-size:.9rem;color:#0F172A}
-.td{color:#475569;font-size:.78rem;line-height:1.45}
+.tt{font-weight:600;font-size:.87rem;color:#0F172A}
+.td{color:#475569;font-size:.77rem;line-height:1.4}
 
-.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 6px}
-.stat-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px}
-.stat-box .sl{font-size:.72rem;color:#64748B;font-weight:600}
-.stat-box .sv{font-family:'JetBrains Mono',monospace;font-size:.94rem;color:#0F172A;font-weight:700;margin-top:2px}
+/* Grid statistik 2x2 supaya tidak terpotong */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 6px}
+.stat-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px}
+.stat-box .sl{font-size:.71rem;color:#64748B;font-weight:600}
+.stat-box .sv{font-family:'JetBrains Mono',monospace;font-size:.93rem;color:#0F172A;font-weight:700;margin-top:1px}
 
-.note{color:#334155;font-size:.88rem;line-height:1.6}
-.panel h4{margin:0 0 .6rem;font-size:1.02rem;color:#0F172A}
+.note{color:#334155;font-size:.85rem;line-height:1.55;margin-bottom:8px}
+.panel h4{margin:0 0 .5rem;font-size:1.01rem;color:#0F172A}
 .tbl{width:100%;border-collapse:collapse}
 .tbl th{text-align:left;color:#475569;font-weight:600;font-size:.78rem;padding:8px 6px;border-bottom:2px solid #E2E8F0;background:#F8FAFC}
 .tbl td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:.86rem;color:#0F172A}
@@ -457,12 +458,12 @@ t1, t2, t3, t4 = st.tabs([
 
 # ── Tab 1 ───────────────────────────────────────────────────────────────────
 with t1:
-    L, R = st.columns([1.75, 1.25])
+    L, R = st.columns([1.75, 1.25], gap="medium")
     sd = hist.loc[hist.Split == "Train", "Return"].std()
     view = hist if opt == "Semua" else hist[hist.Split == opt.split()[0]]
     ext = view[view.Return.abs() > 3 * sd]
     fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, row_heights=[0.5, 0.5], vertical_spacing=0.08,
+        rows=2, cols=1, shared_xaxes=True, row_heights=[0.5, 0.5], vertical_spacing=0.09,
         subplot_titles=("Harga penutupan (Rp)", "Return harian"),
     )
     fig.add_trace(go.Scatter(x=view.Date, y=view.Close, name="Close", line=dict(color=BLUE, width=1.6), hovertemplate="%{y:,.0f}"), 1, 1)
@@ -474,7 +475,8 @@ with t1:
             label = dict(annotation_text="Data uji", annotation_position="top left", annotation_font_color=AMBER) if rw == 1 else {}
             fig.add_vrect(x0=test.Date.min(), x1=test.Date.max(), fillcolor=AMBER, opacity=0.10, line_width=0, row=rw, col=1, **label)
     fig.update_yaxes(tickformat=".0%", row=2, col=1)
-    L.plotly_chart(style(fig, 560), config={"displaylogo": False})
+    L.plotly_chart(style(fig, 680), use_container_width=True, config={"displaylogo": False})
+
     R.markdown(H(f"""
     <div class="panel"><h4>Temuan utama</h4>
     <p class="note">Return saham PT Telkom Indonesia Tbk bergerombol: periode tenang dan bergejolak datang berkelompok, dan {len(ext)} hari pada rentang
@@ -508,7 +510,7 @@ with t2:
     fig.add_trace(go.Scatter(x=roll.Date, y=roll.Actual_Vol_Proxy, name="Proksi volatilitas aktual", line=dict(color="#94A3B8", width=1.1), hovertemplate="%{y:.6f}"))
     fig.add_trace(go.Scatter(x=roll.Date, y=roll.Pred_Sigma, name="Prediksi σ model", line=dict(color=BLUE, width=2.2), hovertemplate="%{y:.6f}"))
     fig.add_trace(go.Scatter(x=[roll.Date.min(), roll.Date.max()], y=[const, const], name="Variansi konstan", line=dict(color=AMBER, width=1.6, dash="dash"), hovertemplate="%{y:.6f}"))
-    st.plotly_chart(style(fig, 430), config={"displaylogo": False})
+    st.plotly_chart(style(fig, 430), use_container_width=True, config={"displaylogo": False})
 
     def mtable(title, rows):
         body = "".join(
@@ -540,7 +542,7 @@ with t3:
     fig.add_trace(go.Scatter(x=xl, y=fc.Forecast_Sigma, name="σ proyeksi", mode="lines+markers", line=dict(color=TEAL, width=2.5), hovertemplate="%{y:.5f}"), 1, 1)
     fig.add_trace(go.Bar(x=xl, y=fc.Forecast_Return, name="Return proyeksi", marker_color=BLUE, hovertemplate="%{y:.7f}"), 2, 1)
     fig.update_yaxes(tickformat=".4f", row=1, col=1)
-    L.plotly_chart(style(fig, 490), config={"displaylogo": False})
+    L.plotly_chart(style(fig, 490), use_container_width=True, config={"displaylogo": False})
 
     fc_rows = "".join(
         f'<tr class="{"best" if int(row.Horizon) == 1 else ""}">'
