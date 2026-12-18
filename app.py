@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import scipy.stats as stats
 import streamlit as st
 from plotly.subplots import make_subplots
+from statsmodels.tsa.arima.model import ARIMA
 
 # ── Konfigurasi ─────────────────────────────────────────────────────────────
 XLSX_NAME = "data_saham_TLKM.xlsx"
@@ -14,13 +15,11 @@ FILES = {
     "hist": "tlkm_historical.csv",
     "roll": "tlkm_rolling_eval.csv",
     "fc": "tlkm_forecast_10d.csv",
-    "ma5_resid": "tlkm_ma5_resid.csv",
 }
 REQ = {
     "hist": {"Date", "Close", "Return", "Split"},
     "roll": {"Date", "Actual_Return", "Pred_Return", "Actual_Vol_Proxy", "Pred_Sigma"},
     "fc": {"Horizon", "Forecast_Return", "Forecast_Sigma"},
-    "ma5_resid": {"Residual"},
 }
 # Palet warna cerah & kontras tinggi
 NAVY, BLUE, TEAL, CORAL, AMBER, SLATE = "#1E293B", "#2563EB", "#0D9488", "#E11D48", "#D97706", "#64748B"
@@ -154,9 +153,18 @@ def style(fig, h=480):
     return fig
 
 
-def make_qq_fig(values, y_label="Kuantil sampel (Residual MA(5))"):
-    """Q-Q plot terhadap distribusi Normal (full width & rapi)."""
-    r = np.asarray(values, dtype=float)
+@st.cache_data
+def get_ma5_residuals(train_returns):
+    """Fit MA(5) / ARIMA(0,0,5) pada data latih untuk memperoleh residualnya."""
+    r = pd.Series(np.asarray(train_returns, dtype=float)).dropna()
+    model = ARIMA(r, order=(0, 0, 5), trend="c")
+    res = model.fit()
+    return np.asarray(res.resid, dtype=float)
+
+
+def make_qq_fig(residuals):
+    """Q-Q plot residual MA(5) terhadap distribusi Normal (full width & rapi)."""
+    r = np.asarray(residuals, dtype=float)
     r = r[~np.isnan(r)]
     (osm, osr), (slope, intercept, _) = stats.probplot(r, dist="norm")
     x_line = np.array([osm.min(), osm.max()])
@@ -167,9 +175,9 @@ def make_qq_fig(values, y_label="Kuantil sampel (Residual MA(5))"):
         x=osm,
         y=osr,
         mode="markers",
-        name="Kuantil sampel",
+        name="Kuantil sampel (Residual MA(5))",
         marker=dict(color=BLUE, size=5, opacity=0.78),
-        hovertemplate="Teoretis: %{x:.3f}<br>Sampel: %{y:.4f}<extra></extra>",
+        hovertemplate="Teoretis: %{x:.3f}<br>Residual: %{y:.4f}<extra></extra>",
     ))
     fig.add_trace(go.Scatter(
         x=x_line,
@@ -180,7 +188,7 @@ def make_qq_fig(values, y_label="Kuantil sampel (Residual MA(5))"):
         hoverinfo="skip",
     ))
     fig.update_xaxes(title_text="Kuantil teoretis (Normal)", range=[osm.min() - 0.15, osm.max() + 0.15])
-    fig.update_yaxes(title_text=y_label)
+    fig.update_yaxes(title_text="Kuantil sampel (Residual MA(5))")
     fig = style(fig, 380)
     fig.update_layout(
         hovermode="closest",
@@ -372,24 +380,11 @@ def load_local_data():
     fc_df["Horizon"] = fc_df["Horizon"].astype(str).str.extract(r"(\d+)")[0].astype(int)
     out["fc"] = fc_df.sort_values("Horizon").reset_index(drop=True)
 
-    # Load residual MA(5) dari R untuk Q-Q Plot
-    ma5_df = None
-    for fld in folders:
-        p = fld / FILES["ma5_resid"]
-        if p.exists():
-            d = pd.read_csv(p)
-            if REQ["ma5_resid"] <= set(d.columns):
-                ma5_df, src["ma5_resid"] = d["Residual"].dropna().reset_index(drop=True), "CSV GitHub (R)"
-                break
-    out["ma5_resid"] = ma5_df
-    if ma5_df is None:
-        src["ma5_resid"] = "Belum tersedia (fallback Return)"
-
     return out, src
 
 
 data, src = load_local_data()
-hist, roll, fc, ma5_resid = data["hist"], data["roll"], data["fc"], data["ma5_resid"]
+hist, roll, fc = data["hist"], data["roll"], data["fc"]
 s1, s10 = fc.Forecast_Sigma.iloc[0], fc.Forecast_Sigma.iloc[-1]
 half_life = np.log(0.5) / np.log(PERSIST)
 
@@ -398,15 +393,12 @@ with st.sidebar:
     st.markdown("### Volatilitas Saham Telkom Indonesia")
     st.caption("Sumber data terhubung dari repository GitHub")
     st.caption(
-        " · ".join(
-            f"{n}: {src[k]}"
-            for k, n in (("hist", "Historis"), ("roll", "Evaluasi"), ("fc", "Proyeksi"), ("ma5_resid", "Residual MA(5)"))
-        )
+        " · ".join(f"{n}: {src[k]}" for k, n in (("hist", "Historis"), ("roll", "Evaluasi"), ("fc", "Proyeksi")))
     )
     st.divider()
     opt = st.radio("Rentang data", ["Semua", "Train 80%", "Test 20%"])
 
-# ── Hero + KPI ──────────────────────────────────────────────────────────────
+# ── Hero + KPI (Bersih tanpa badge kapsul & bar dekoratif) ──────────────────
 st.markdown(H("""
 <div class="hero"><h1>Analisis & Proyeksi Volatilitas Saham PT Telkom Indonesia Tbk</h1>
 <p>Pemodelan return dan risiko harian PT Telkom Indonesia (Persero) Tbk menggunakan metode ARMA–ARCH/GARCH:
@@ -485,22 +477,12 @@ with t1:
     {trow("Model mean awal (arima)", "MA(5) / ARIMA(0,0,5) · AIC total = −6.053,498 · p = 0,6996", "Terbaik dari 10", "blue")}
     </div>"""), unsafe_allow_html=True)
 
-    # Q-Q Plot Normalitas (sinkron dengan Residual MA(5) dari R)
+    # Q-Q Plot Normalitas (langsung dari residual model MA(5) data latih)
+    ma5_resid = get_ma5_residuals(hist.loc[hist.Split == "Train", "Return"])
     st.write("")
-    if ma5_resid is not None:
-        st.markdown("#### Q-Q Plot Residual MA(5) (Uji Normalitas)")
-        st.plotly_chart(
-            make_qq_fig(ma5_resid, y_label="Kuantil sampel (Residual MA(5))"),
-            use_container_width=True,
-            config={"displaylogo": False},
-        )
-        st.caption(
-            "Penyimpangan titik di kedua ujung Q-Q plot residual MA(5) dari garis merah mengonfirmasi "
-            "ketidaknormalan dan ekor tebal (fat tails), selaras dengan hasil uji Shapiro-Wilk (W = 0,97798; p = 2,75e-12)."
-        )
-    else:
-        st.markdown("#### Q-Q Plot Residual MA(5) (Uji Normalitas)")
-        st.warning("File `tlkm_ma5_resid.csv` (dengan kolom `Residual`) belum ditemukan di repository GitHub.")
+    st.markdown("#### Q-Q Plot Residual MA(5) (Uji Normalitas)")
+    st.plotly_chart(make_qq_fig(ma5_resid), use_container_width=True, config={"displaylogo": False})
+    st.caption("Penyimpangan titik di kedua ujung Q-Q plot residual MA(5) dari garis merah mengonfirmasi ketidaknormalan dan ekor tebal (fat tails), mendasari pemilihan distribusi Student-t.")
 
 # ── Tab 2 ───────────────────────────────────────────────────────────────────
 with t2:
